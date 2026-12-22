@@ -387,7 +387,7 @@ export class Sim {
     this.closeFloorStats()
     this.log.push({ t: this.tick, k: 'clear', floor: this.floor })
     const { stage } = this
-    const shards = Math.round(shardUnit(stage.power) * (0.3 + this.floor * 0.05))
+    const shards = Math.round(shardUnit(stage.power) * (0.8 + this.floor * 0.1))
     this.loot.push({ type: 'shard', n: shards })
     this.events.floorClear(this.floor)
     if (this.floor >= this.target) {
@@ -1331,7 +1331,7 @@ export class Sim {
         this.seedCells(B.vine, 5)
         break
       case 'thorn':
-        this.seedCells(B.thorn, 6)
+        this.seedCells(B.thorn, 3)
         break
       case 'mire':
         if (this.stats.poison > 0) {
@@ -1344,7 +1344,7 @@ export class Sim {
         this.seedCells(B.ice, 8)
         break
       case 'blaze':
-        this.seedCells(B.hellpowder, 3)
+        this.seedCells(B.hellpowder, 2)
         break
       case 'shadow':
         if (b.acts % 3 === 0) this.relocate(b)

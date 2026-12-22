@@ -5,7 +5,7 @@ import { FLAME_IDS, LANTERN_IDS, TOOL_IDS } from './gear.ts'
 import { lootPlus } from './loot.ts'
 import { mixSeed, Rng } from './rng.ts'
 import { runToEnd, Sim, TICK_RATE } from './sim.ts'
-import { buildFloor, depthOf, STAGE_LIST } from './stages.ts'
+import { buildFloor, depthOf, STAGE_LIST, STAGES } from './stages.ts'
 import { NO_EVENTS, type RunConfig, type SimEvents } from './types.ts'
 
 function config(over: Partial<RunConfig> = {}): RunConfig {
@@ -139,20 +139,20 @@ describe('層の深さ', () => {
     for (const s of STAGE_LIST) {
       expect(depthOf(s, 1)).toBe(0)
       if (s.id === 'endless') expect(depthOf(s, s.floors)).toBeGreaterThan(1)
-      else if (s.floors <= 12) expect(depthOf(s, s.floors)).toBe(1)
+      else expect(depthOf(s, s.floors)).toBe(1)
     }
   })
 
   it('深い層ほど強い装備が見つかり、最後の層では目安の強さに届く', () => {
     const rng = new Rng(3)
     const range = (floor: number) => {
-      const list = Array.from({ length: 200 }, () => lootPlus(steel, floor, rng))
+      const list = Array.from({ length: 200 }, () => lootPlus(STAGES.swamp, floor, rng))
       return [Math.min(...list), Math.max(...list)]
     }
-    const steel = STAGE_LIST.find((s) => s.id === 'swamp')!
-    expect(range(1)).toEqual([steel.power - 3, steel.power - 3])
-    expect(range(steel.floors)).toEqual([steel.power, steel.power])
-    for (let f = 2; f <= steel.floors; f++) {
+    const { swamp } = STAGES
+    expect(range(1)).toEqual([swamp.power - 2, swamp.power - 2])
+    expect(range(swamp.floors)).toEqual([swamp.power, swamp.power])
+    for (let f = 2; f <= swamp.floors; f++) {
       expect(range(f)[0]).toBeGreaterThanOrEqual(range(f - 1)[0]!)
     }
   })
@@ -177,6 +177,30 @@ describe('層の深さ', () => {
       expect(last.type === 'flame' || last.type === 'lantern').toBe(true)
       expect(sim.log.at(-2)).toMatchObject({ k: 'loot', item: last })
     }
+  })
+})
+
+describe('ステージの特徴', () => {
+  it.each([
+    ['thorn', 'thorn'],
+    ['swamp', 'poison'],
+    ['magazine', 'blast'],
+  ] as const)('%s では、番人のいる層に着く前から、%s で灯りを失う', (stage, cause) => {
+    // 浅い層を往復して備え方を考える遊びなので、特徴が番人の層にだけ偏ってはいけない
+    const { power } = STAGES[stage]
+    const gear = {
+      flame: { id: 'ember', plus: power },
+      lantern: { id: 'old', plus: power },
+    } as const
+    let lost = 0
+    let all = 0
+    for (let seed = 1; seed <= 4; seed++) {
+      for (const f of runToEnd(config({ stage, target: 5, seed, ...gear })).history) {
+        lost += f.lost[cause]
+        all += Object.values(f.lost).reduce((a, b) => a + b)
+      }
+    }
+    expect(lost / all).toBeGreaterThan(0.15)
   })
 })
 
@@ -248,6 +272,33 @@ describe('装備と道具', () => {
     }
     expect(doubles('ember')).toBe(0)
     expect(doubles('lance')).toBeGreaterThan(0)
+  })
+
+  it('稲妻は、届く範囲に茨があれば、ほかのブロックより先に狙う', () => {
+    const sim = new Sim(config({ stage: 'thorn', flame: { id: 'bolt', plus: 0 } }))
+    const range = sim.stats.bolt!.range
+    let struck = -1
+    let casting = -1
+    let aimed = 0
+    sim.events = {
+      ...NO_EVENTS,
+      hit: (cell) => void (struck = cell),
+      bolt: (x, y, tx, ty) => {
+        // 1 度に何本か走るうちの、最初の 1 本だけを見る
+        if (casting === struck) return
+        casting = struck
+        const thorns = [...sim.kind.keys()].filter((c) => {
+          const ex = (c % sim.w) + 0.5 - x
+          const ey = Math.floor(c / sim.w) + 0.5 - y
+          return sim.kind[c] === B.thorn && c !== struck && ex * ex + ey * ey <= range * range
+        })
+        if (thorns.length === 0) return
+        expect(thorns).toContain(Math.floor(ty) * sim.w + Math.floor(tx))
+        aimed++
+      },
+    }
+    for (let n = 0; n < 60 * 60 && !sim.outcome; n++) sim.step()
+    expect(aimed).toBeGreaterThan(0)
   })
 
   it('油瓶は、灯りが減ったときに 1 度だけ使われる', () => {

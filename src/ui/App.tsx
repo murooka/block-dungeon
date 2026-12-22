@@ -31,6 +31,11 @@ export function App() {
   const runDone = useRunDone(save.run)
   useIconSheet()
 
+  // 別のタブを見ていても、終わったことに気づけるようにする
+  useEffect(() => {
+    document.title = runDone ? '挑戦が終わった | ゆけ！ともしび' : 'ゆけ！ともしび'
+  }, [runDone])
+
   useEffect(() => {
     // 計算のルールが変わると途中から続けられないので、挑戦を取り消して装備を返す
     if (save.run && save.run.rules !== RULES_VERSION) {

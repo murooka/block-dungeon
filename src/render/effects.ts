@@ -83,12 +83,15 @@ export class Effects implements SimEvents {
   private count = 0
   private budget = 0
   private w = 1
+  /** 灯りの容量 */
+  private capacity = 1
   private flameColor: RGB = [1, 1, 1]
   /** 高速再生中は、1 つ 1 つの演出を控えめにする */
   private rush = 0
 
   reset(sim: Sim, color: RGB): void {
     this.w = sim.w
+    this.capacity = sim.stats.capacity
     this.flameColor = color
     this.flash = new Float32Array(sim.w * sim.h)
     this.count = 0
@@ -412,8 +415,14 @@ export class Effects implements SimEvents {
 
   hurt(cause: LossCause, amount: number, x: number, y: number): void {
     const c = HURT[cause]
-    const k = Math.min(1, amount * 0.35) * (1 - this.rush * 0.7) * (this.calm ? 0.4 : 1)
-    for (let i = 0; i < 3; i++) this.hurtColor[i] = Math.min(0.5, this.hurtColor[i]! + c[i]! * k)
+    // 画面の縁の光は、灯り全体のうち失った割合で決める。わずかな損失にも気づけるように、平方根を取る。
+    const k = Math.min(1, Math.sqrt(amount / this.capacity) * 4)
+    const [r, g, b] = this.hurtColor
+    const next = [r + c[0] * k, g + c[1] * k, b + c[2] * k] as const
+    // 立て続けに失っても明るくなりすぎないように、色合いを保ったまま上限で抑える。早送りでは、さらに控えめにする。
+    const limit = 0.5 * (1 - this.rush * 0.7) * (this.calm ? 0.4 : 1)
+    const fit = Math.min(1, limit / Math.max(...next))
+    this.hurtColor = [next[0] * fit, next[1] * fit, next[2] * fit]
     this.sparks(x, y, 2, 5, [c[0] + 0.3, c[1] + 0.05, c[2] + 0.1], 1.4)
   }
 

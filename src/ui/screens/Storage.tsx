@@ -266,7 +266,7 @@ function Forging({
               onMove({ ...item, plus: item.plus + 1 })
             }}
           >
-            +{item.plus + 1} に鍛える
+            +{item.plus + 1}に鍛える
           </Button>
           <p>
             {material ? '素材1つと' : '素材を選ぶ。'}
@@ -310,7 +310,7 @@ function Training({
               onMove({ ...item, plus: item.plus + 1 })
             }}
           >
-            +{item.plus + 1} に鍛える
+            +{item.plus + 1}に鍛える
           </Button>
           <p>
             <Cost n={cost} short={save.stock.shards < cost} />
@@ -334,8 +334,8 @@ function Stats({ item }: { item: LootItem }) {
     return (
       <dl className="stats">
         <Stat name="攻撃" value={flameAtk(item.id, item.plus).toFixed(1)} />
-        <Stat name="速さ" value={`毎秒 ${f.speed} マス`} />
-        <Stat name="大きさ" value={`直径 ${(f.radius * 2).toFixed(2)} マス`} />
+        <Stat name="速さ" value={`毎秒${f.speed}マス`} />
+        <Stat name="大きさ" value={`直径${(f.radius * 2).toFixed(2)}マス`} />
       </dl>
     )
   }

@@ -12,11 +12,12 @@ export type LootItem =
 export const shardUnit = (power: number): number => 3 + power * 1.5
 
 /**
- * 拾える装備の強化値。目安より 3 低い値から始まり、最後の層で目安と同じになる。
- * 途中の層で拾えるものが手持ちより弱いと、何度挑んでも強くなれない。
+ * 拾える装備の強化値。目安より 2 低い値から始まり、最後の層で目安と同じになる。
+ * 最初の層でも、前のステージの最後の層と同じ強さのものが出る。これより弱くすると、
+ * 失敗して手持ちを失ったときに、浅い層を何十回も往復しないと立て直せない。
  */
 export function lootPlus(stage: StageDef, floor: number, rng: Rng): number {
-  return Math.max(0, stage.power - 3 + Math.floor(depthOf(stage, floor) * 3 + rng.next() * 0.8))
+  return Math.max(0, stage.power - 2 + Math.floor(depthOf(stage, floor) * 2 + rng.next() * 0.8))
 }
 
 /** 層の深さに見合った装備を 1 つ決める */

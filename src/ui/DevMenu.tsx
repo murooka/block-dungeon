@@ -52,7 +52,7 @@ export function DevMenu() {
         <div>
           {[10, 60, 480].map((m) => (
             <button key={m} type="button" disabled={!save.run} onClick={() => pass(m)}>
-              時間を +{m < 60 ? `${m}分` : `${m / 60}時間`}
+              {m < 60 ? `${m}分` : `${m / 60}時間`}進める
             </button>
           ))}
           <button type="button" onClick={give}>

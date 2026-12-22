@@ -84,7 +84,7 @@ const list: BossDef[] = [
     hp: 3900,
     armor: 0,
     contact: 0,
-    period: 9,
+    period: 11,
   },
   {
     id: 'shadow',

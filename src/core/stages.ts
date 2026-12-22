@@ -59,9 +59,9 @@ export interface StageDef {
   drops: DropTable
 }
 
-/** ステージの中での深さ。最初の層が 0、最後の層が 1 になる。果てなき縦穴では 1 を超えて増える。 */
+/** ステージの中での深さ。最初の層が 0、最後の層が 1 になる。果てなき縦穴では、12 層で 1 に達し、その先も増える。 */
 export const depthOf = (stage: StageDef, floor: number): number =>
-  (floor - 1) / (Math.min(stage.floors, 12) - 1)
+  (floor - 1) / ((stage.id === 'endless' ? 12 : stage.floors) - 1)
 
 const isSoil = (k: number) => k === B.dirt || k === B.stone
 
@@ -98,7 +98,7 @@ const stages: StageDef[] = [
     w: 22,
     h: 30,
     power: 0,
-    tuning: { hp: 1.16, boss: 0.484, drain: 0.0953, hazard: 1, growth: 0.4, rest: 0.35 },
+    tuning: { hp: 1.32, boss: 0.494, drain: 0.0873, hazard: 1, growth: 0.4, rest: 0.35 },
     clear: 0.85,
     goal: 'ratio',
     curseFrom: 0,
@@ -144,7 +144,7 @@ const stages: StageDef[] = [
     w: 22,
     h: 30,
     power: 2,
-    tuning: { hp: 0.595, boss: 0.747, drain: 0.128, hazard: 1, growth: 0.28, rest: 0.35 },
+    tuning: { hp: 0.601, boss: 0.768, drain: 0.135, hazard: 1, growth: 0.28, rest: 0.35 },
     clear: 0.85,
     goal: 'ratio',
     curseFrom: 0,
@@ -194,7 +194,7 @@ const stages: StageDef[] = [
     w: 22,
     h: 30,
     power: 4,
-    tuning: { hp: 1.54, boss: 0.351, drain: 0.11, hazard: 1, growth: 0.25, rest: 0.35 },
+    tuning: { hp: 1.53, boss: 0.311, drain: 0.132, hazard: 1, growth: 0.25, rest: 0.35 },
     clear: 0.85,
     goal: 'ratio',
     curseFrom: 0,
@@ -257,7 +257,7 @@ const stages: StageDef[] = [
     w: 22,
     h: 30,
     power: 6,
-    tuning: { hp: 2.06, boss: 0.314, drain: 0.0911, hazard: 0.032, growth: 0.22, rest: 0.35 },
+    tuning: { hp: 2.06, boss: 0.273, drain: 0.103, hazard: 0.0484, growth: 0.22, rest: 0.35 },
     clear: 0.85,
     goal: 'ratio',
     curseFrom: 0,
@@ -314,7 +314,7 @@ const stages: StageDef[] = [
     w: 22,
     h: 30,
     power: 8,
-    tuning: { hp: 1.69, boss: 0.393, drain: 0.077, hazard: 0.351, growth: 0.22, rest: 0.35 },
+    tuning: { hp: 1.69, boss: 0.393, drain: 0.0863, hazard: 0.393, growth: 0.22, rest: 0.35 },
     clear: 0.85,
     goal: 'ratio',
     curseFrom: 6,
@@ -371,7 +371,7 @@ const stages: StageDef[] = [
     w: 16,
     h: 24,
     power: 10,
-    tuning: { hp: 1.45, boss: 0.485, drain: 0.132, hazard: 1, growth: 0.11, rest: 0 },
+    tuning: { hp: 1.46, boss: 0.5, drain: 0.171, hazard: 1, growth: 0.11, rest: 0 },
     clear: 0.85,
     goal: 'ratio',
     curseFrom: 0,
@@ -428,7 +428,7 @@ const stages: StageDef[] = [
     w: 22,
     h: 30,
     power: 12,
-    tuning: { hp: 2.02, boss: 0.825, drain: 0.102, hazard: 0.271, growth: 0.22, rest: 0.35 },
+    tuning: { hp: 2.06, boss: 0.345, drain: 0.1, hazard: 0.382, growth: 0.4, rest: 0.35 },
     clear: 0.85,
     goal: 'ratio',
     curseFrom: 0,
@@ -442,7 +442,7 @@ const stages: StageDef[] = [
       b.rect(0, 0, 1, b.h, B.stone)
       b.mirror()
       b.blobs(B.steel, f >> 1, 3, 6, isSoil)
-      b.scatter(B.hellpowder, 12 + f * 2, isSoil)
+      b.scatter(B.hellpowder, 18 + f * 3, isSoil)
       b.scatter(B.powder, 10, isSoil)
       b.scatter(B.crystal, 3, isSoil)
       b.scatter(B.moss, 3, isSoil)
@@ -482,7 +482,7 @@ const stages: StageDef[] = [
     w: 25,
     h: 33,
     power: 14,
-    tuning: { hp: 1.23, boss: 1, drain: 0.0772, hazard: 0.0802, growth: 0.3, rest: 0.35 },
+    tuning: { hp: 1.24, boss: 1, drain: 0.0821, hazard: 0.0832, growth: 0.3, rest: 0.35 },
     clear: 0.85,
     goal: 'seals',
     curseFrom: 0,
@@ -589,7 +589,7 @@ const stages: StageDef[] = [
     w: 22,
     h: 28,
     power: 16,
-    tuning: { hp: 1.12, boss: 1, drain: 0.0679, hazard: 0.0662, growth: 0.4, rest: 0.4 },
+    tuning: { hp: 1.07, boss: 1, drain: 0.0728, hazard: 0.0572, growth: 0.4, rest: 0.4 },
     clear: 0.85,
     goal: 'ratio',
     curseFrom: 0,
@@ -597,9 +597,9 @@ const stages: StageDef[] = [
       const order: [BossId, 2 | 3 | 5 | 17][] = [
         ['steel', B.stone],
         ['root', B.vine],
-        ['thorn', B.dirt],
         ['mire', B.dirt],
         ['frost', B.ice],
+        ['thorn', B.dirt],
         ['blaze', B.stone],
         ['shadow', B.dirt],
       ]
@@ -641,7 +641,7 @@ const stages: StageDef[] = [
     w: 22,
     h: 30,
     power: 18,
-    tuning: { hp: 1.1, boss: 0.468, drain: 0.0668, hazard: 0.0799, growth: 0.17, rest: 0.35 },
+    tuning: { hp: 1.1, boss: 0.376, drain: 0.0789, hazard: 0.132, growth: 0.17, rest: 0.35 },
     clear: 0.85,
     goal: 'ratio',
     curseFrom: 9,

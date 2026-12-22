@@ -68,7 +68,7 @@ export function Run({ run }: { run: ActiveRun }) {
         <div className="run-title">
           <h1>{stage.name}</h1>
           <p>
-            <b>{hud?.floor ?? 1}</b> / {run.cfg.target} 層
+            <b>{hud?.floor ?? 1}</b> / {run.cfg.target}層
           </p>
         </div>
         <p className="run-clock" aria-label="出発からの時間">
@@ -164,7 +164,7 @@ export function Run({ run }: { run: ActiveRun }) {
             灯りが尽きたときと同じように、持ってきたものも、拾ったものもすべて失います。調査した内容は残ります。
           </p>
           <div className="dialog-actions">
-            <Button autoFocus onClick={() => setAsking(false)}>
+            <Button data-focus onClick={() => setAsking(false)}>
               続ける
             </Button>
             <Button
@@ -214,7 +214,7 @@ function Progress({ hud }: { hud: Hud | null }) {
       ? `${hud.bossName} 残り${percent(left)}`
       : hud.goal === 'seals'
         ? `封印石 残り${hud.sealsLeft}`
-        : `突破まで ${percent(left)}`
+        : `突破まで${percent(left)}`
   return (
     <div className="progress" data-goal={hud.goal}>
       <span className="progress-label">{hud.stairs ? '次の層へ' : label}</span>
@@ -287,8 +287,8 @@ export function logText(e: LogEntry): string {
     case 'loot': {
       const { name, plus } = itemLabel(e.item)
       return e.item.type === 'shard'
-        ? `${name}を ${e.item.n} 拾った`
-        : `${name}${plus === null ? '' : ` +${plus}`} を見つけた`
+        ? `${name}を${e.item.n}個拾った`
+        : `${name}${plus === null ? '' : `+${plus}`}を見つけた`
     }
     case 'tool':
       return `${TOOLS[e.id].name}を使った`

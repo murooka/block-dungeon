@@ -1,10 +1,11 @@
 // プレイヤーの進み方をまねて最初から遊び、ステージごとの挑戦回数と時間を測る。
 // 倉庫、鍛冶、行商人、精算には、ゲームと同じ src/game の関数を使う。
 //
-// 使い方: node scripts/bot.ts [wise|plain] [人数] [最後のステージの番号] [--from=番号] [--log]
+// 使い方: node scripts/bot.ts [wise|plain] [人数] [最後のステージの番号] [--from=番号 [--broke]] [--log]
 //   wise    装備とステージの相性を知っている
 //   plain   相性を知らず、強化値の高い装備と、持っている道具を適当に選ぶ
 //   --from  前に通しで遊んだときの、そのステージに着いた時点のセーブから始める
+//   --broke --from と一緒に使う。ステージに着いたところで、手持ちをすべて失った状態から始める
 //   --log   「人数」番目の 1 人だけを遊ばせ、挑戦ごとの記録を表示する
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { availableParallelism, constants, setPriority } from 'node:os'
@@ -76,12 +77,23 @@ interface Loadout {
 }
 
 export interface StageLog {
+  /** 何番目の人か */
+  who: number
   stage: StageId
   tries: number
   fails: number
   hours: number
-  /** クリアした組み合わせ */
+  /** 最後に使った組み合わせ。クリアしていれば、クリアした組み合わせになる。 */
   build: string
+  cleared: boolean
+}
+
+/** 遊ばせるステージの範囲。番号は 1 から数える。 */
+interface Range {
+  from: number
+  last: number
+  /** 始めるときに、手持ちをすべて失っているか */
+  broke: boolean
 }
 
 /** 強化値の差が、火とランタンのどちらで効くか */
@@ -181,7 +193,7 @@ class Player {
     const best = (bestPlus(this.save, 'flame') + bestPlus(this.save, 'lantern')) / 2
     // 手持ちより強ければそのまま使え、1 段階下なら鍛える材料になる。それより弱ければ、分解するしかない。
     const gear = (f: number) => {
-      const plus = Math.max(0, stage.power - 3 + depthOf(stage, f) * 3)
+      const plus = Math.max(0, stage.power - 2 + depthOf(stage, f) * 2)
       const use = plus >= best ? 1 : plus >= best - 1 ? 0.6 : 0.2
       return gearPrice(Math.round(plus)) * use
     }
@@ -333,15 +345,26 @@ class Player {
     return new URL(`saves/${this.mode}-${this.seed}-${no}.json`, OUT)
   }
 
-  play(from: number, last: number, log: boolean): StageLog[] {
+  play({ from, last, broke }: Range, log: boolean): StageLog[] {
     const out: StageLog[] = []
     let clock = 0
     if (from > 1) {
       if (!existsSync(this.arrival(from))) return out
       this.save = JSON.parse(readFileSync(this.arrival(from), 'utf8'))
+      if (broke) {
+        this.save = { ...this.save, stock: { flames: [], lanterns: [], tools: {}, shards: 0 } }
+      }
     }
     for (const stage of STAGE_LIST.slice(from - 1, last)) {
-      const entry: StageLog = { stage: stage.id, tries: 0, fails: 0, hours: 0, build: '-' }
+      const entry: StageLog = {
+        who: this.seed,
+        stage: stage.id,
+        tries: 0,
+        fails: 0,
+        hours: 0,
+        build: '-',
+        cleared: false,
+      }
       if (stage.no > from) {
         mkdirSync(new URL('saves/', OUT), { recursive: true })
         writeFileSync(this.arrival(stage.no), JSON.stringify(this.save))
@@ -377,8 +400,9 @@ class Player {
           )
         }
       }
+      entry.cleared = isCleared(this.save, stage.id)
       out.push(entry)
-      if (!isCleared(this.save, stage.id)) break
+      if (!entry.cleared) break
     }
     return out
   }
@@ -390,7 +414,8 @@ const NEEDS = new URL('needs.json', OUT)
 /** 装備とステージの相性。計算のルールが変わっていなければ、前に測ったものを使う。 */
 async function loadNeeds(): Promise<Needs> {
   const core = new URL('../src/core/', import.meta.url)
-  const changed = Math.max(...readdirSync(core).map((f) => statSync(new URL(f, core)).mtimeMs))
+  const sources = readdirSync(core).filter((f) => !f.endsWith('.test.ts'))
+  const changed = Math.max(...sources.map((f) => statSync(new URL(f, core)).mtimeMs))
   if (existsSync(NEEDS) && statSync(NEEDS).mtimeMs > changed) {
     return JSON.parse(readFileSync(NEEDS, 'utf8'))
   }
@@ -426,14 +451,9 @@ async function loadNeeds(): Promise<Needs> {
 
 if (!isMainThread && workerData?.bot) {
   setPriority(constants.priority.PRIORITY_BELOW_NORMAL)
-  const { needs, mode, from, last } = workerData as {
-    needs: Needs
-    mode: Mode
-    from: number
-    last: number
-  }
+  const { needs, mode, range } = workerData as { needs: Needs; mode: Mode; range: Range }
   parentPort!.on('message', (seed: number) => {
-    parentPort!.postMessage(new Player(seed, mode, needs).play(from, last, false))
+    parentPort!.postMessage(new Player(seed, mode, needs).play(range, false))
   })
 } else if (isMainThread && process.argv[1]?.endsWith('bot.ts')) {
   const args = process.argv.slice(2).filter((a) => !a.startsWith('--'))
@@ -441,9 +461,10 @@ if (!isMainThread && workerData?.bot) {
   const people = Number(args[1] ?? 16)
   const last = Number(args[2] ?? 10)
   const from = Number(process.argv.find((a) => a.startsWith('--from='))?.slice(7) ?? 1)
+  const range = { from, last, broke: process.argv.includes('--broke') }
   const needs = await loadNeeds()
   if (process.argv.includes('--log')) {
-    new Player(people, mode, needs).play(from, last, true)
+    new Player(people, mode, needs).play(range, true)
     process.exit()
   }
   const logs: StageLog[][] = []
@@ -454,7 +475,7 @@ if (!isMainThread && workerData?.bot) {
       () =>
         new Promise<void>((resolve, reject) => {
           const worker = new Worker(new URL(import.meta.url), {
-            workerData: { bot: true, needs, mode, from, last },
+            workerData: { bot: true, needs, mode, range },
           })
           const feed = () => {
             if (next > people) return resolve(worker.terminate().then(() => undefined))
@@ -481,12 +502,16 @@ if (!isMainThread && workerData?.bot) {
       builds.set(key, (builds.get(key) ?? 0) + 1)
     }
     const top = [...builds].toSorted((a, b) => b[1] - a[1]).slice(0, 4)
+    const quit = mine.filter((l) => !l.cleared).length
+    const worst = mine.toSorted((a, b) => b.tries - a.tries)[0]!
     console.log(
-      `${s.name.padEnd(8, '　')} 挑戦${mean(tries).toFixed(1).padStart(5)}回 (${at(0.1)}〜${at(0.5)}〜${at(0.9)}) 失敗${mean(mine.map((l) => l.fails)).toFixed(1)}回 ${mean(
+      `${s.name.padEnd(8, '　')} 挑戦${mean(tries).toFixed(1).padStart(5)}回 (${at(0.1)}〜${at(0.5)}〜${at(0.9)}、最多は${worst.who}番の${worst.tries}回) 失敗${mean(mine.map((l) => l.fails)).toFixed(1)}回 ${mean(
         mine.map((l) => l.hours),
       )
         .toFixed(1)
-        .padStart(5)}時間  ${top.map(([k, n]) => `${k}×${n}`).join(' ')}`,
+        .padStart(
+          5,
+        )}時間 ${quit > 0 ? `${GIVE_UP}回挑んでもクリアできず${quit}人` : ''} ${top.map(([k, n]) => `${k}×${n}`).join(' ')}`,
     )
   }
 }

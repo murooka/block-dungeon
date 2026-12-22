@@ -1,4 +1,4 @@
-import { FLAMES, LANTERNS, TOOLS, type ToolId } from '../core/gear.ts'
+import { TOOLS, type ToolId } from '../core/gear.ts'
 import type { LootItem } from '../core/loot.ts'
 import { RULES_VERSION, type Sim } from '../core/sim.ts'
 import { STAGES } from '../core/stages.ts'
@@ -352,16 +352,3 @@ export function restock(save: Save, seed: number): Save {
 
 export const canRestock = (save: Save): boolean =>
   save.merchant.length > 0 && save.stock.shards >= restockCost(save)
-
-export function itemName(item: LootItem): string {
-  switch (item.type) {
-    case 'flame':
-      return `${FLAMES[item.id].name} +${item.plus}`
-    case 'lantern':
-      return `${LANTERNS[item.id].name} +${item.plus}`
-    case 'tool':
-      return TOOLS[item.id].name
-    case 'shard':
-      return `光の欠片 ${item.n}`
-  }
-}

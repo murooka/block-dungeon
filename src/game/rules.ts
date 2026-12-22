@@ -30,10 +30,10 @@ export const frontier = (save: Save): StageDef => STAGE_LIST.findLast((s) => isO
 
 /**
  * 初期装備の強化値。欠片を使って鍛えられる。
- * 鍛えていなくても、いちばん先のステージの目安より 2 低い強さはあり、浅い層なら進める。
+ * 鍛えていなくても、いちばん先のステージの目安より 1 低い強さはあり、浅い層なら進める。
  */
 export const starterPlus = (save: Save, kind: 'flame' | 'lantern'): number =>
-  Math.max(0, clearedCount(save) * 2 - 2, save.starter[kind])
+  Math.max(0, clearedCount(save) * 2 - 1, save.starter[kind])
 
 /**
  * 初期装備を鍛えられる上限。いちばん先のステージの目安より 1 高いところまでにする。

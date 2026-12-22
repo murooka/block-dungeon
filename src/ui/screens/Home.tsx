@@ -88,10 +88,10 @@ function StageBand({ stage, current }: { stage: StageDef; current: boolean }) {
           ) : (
             <span className="band-depth">
               {record.best}
-              <small> / {stage.id === 'endless' ? '∞' : stage.floors} 層</small>
+              <small> / {stage.id === 'endless' ? '∞' : stage.floors}層</small>
             </span>
           )}
-          {record.tries > 0 && <small>挑戦 {record.tries} 回</small>}
+          {record.tries > 0 && <small>挑戦{record.tries}回</small>}
         </span>
       </button>
     </li>

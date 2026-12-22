@@ -39,7 +39,10 @@ export function Section({
   )
 }
 
-/** ネイティブの dialog を使う。外側を押すか、Esc か、閉じるボタンで閉じる。 */
+/**
+ * ネイティブの dialog を使う。外側を押すか、Esc か、閉じるボタンで閉じる。
+ * 開いたときのフォーカスは、中身のうち data-focus を付けた要素に移る。
+ */
 export function Dialog({
   title,
   onClose,
@@ -54,7 +57,9 @@ export function Dialog({
   useEffect(() => {
     const dialog = ref.current!
     if (!dialog.open) dialog.showModal()
-    // closedby に対応していないブラウザ(Safari)向けの代わり
+    // React の autoFocus は、ダイアログが開く前に実行されるので効かない。開いてからフォーカスを移す。
+    dialog.querySelector<HTMLElement>('[data-focus]')?.focus()
+    // closedby に対応していない、古いブラウザ向けの代わり
     if ('closedBy' in HTMLDialogElement.prototype) return
     const onClick = (e: MouseEvent) => {
       if (e.target !== dialog) return

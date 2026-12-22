@@ -25,10 +25,10 @@ interface Goal {
 /** 時間と割合は、目安の強化値で、道具を持たないときの値 */
 const GOALS: Partial<Record<StageId, Goal>> = {
   moss: {
-    minutes: 40,
-    boss: 10,
+    minutes: 48,
+    boss: 12,
     hazard: 0,
-    need: -0.9,
+    need: -0.7,
     lanterns: ['travel', 'iron', 'reaper'],
     tools: [
       ['oil', 'wind'],
@@ -39,7 +39,7 @@ const GOALS: Partial<Record<StageId, Goal>> = {
     minutes: 50,
     boss: 12,
     hazard: 0,
-    need: -0.2,
+    need: 0,
     lanterns: ['travel', 'hearth', 'iron'],
     tools: [
       ['whet', 'oil'],
@@ -50,7 +50,7 @@ const GOALS: Partial<Record<StageId, Goal>> = {
     minutes: 54,
     boss: 13,
     hazard: 0,
-    need: -0.4,
+    need: 0,
     lanterns: ['reaper', 'travel'],
     tools: [
       ['wine', 'bomb'],
@@ -59,9 +59,9 @@ const GOALS: Partial<Record<StageId, Goal>> = {
   },
   thorn: {
     minutes: 60,
-    boss: 12,
+    boss: 10,
     hazard: 0.45,
-    need: -0.1,
+    need: 0.3,
     lanterns: ['guard', 'hearth', 'iron'],
     tools: [
       ['glove', 'bomb', 'wine'],
@@ -72,7 +72,7 @@ const GOALS: Partial<Record<StageId, Goal>> = {
     minutes: 64,
     boss: 13,
     hazard: 0.4,
-    need: 0,
+    need: 0.3,
     lanterns: ['silver', 'travel'],
     tools: [
       ['incense', 'oil', 'bomb'],
@@ -83,7 +83,7 @@ const GOALS: Partial<Record<StageId, Goal>> = {
     minutes: 64,
     boss: 9,
     hazard: 0,
-    need: 0.4,
+    need: 0.3,
     lanterns: ['travel', 'reaper'],
     tools: [
       ['oil', 'wind', 'seed'],
@@ -92,9 +92,9 @@ const GOALS: Partial<Record<StageId, Goal>> = {
   },
   magazine: {
     minutes: 64,
-    boss: 13,
+    boss: 10,
     hazard: 0.3,
-    need: 0.4,
+    need: -0.2,
     lanterns: ['guard', 'iron', 'travel'],
     tools: [
       ['glove', 'oil', 'wind'],
@@ -105,7 +105,7 @@ const GOALS: Partial<Record<StageId, Goal>> = {
     minutes: 84,
     boss: 0,
     hazard: 0.15,
-    need: -0.2,
+    need: 0.2,
     lanterns: ['travel', 'iron', 'hearth'],
     tools: [
       ['whistle', 'whet', 'oil'],
@@ -116,7 +116,7 @@ const GOALS: Partial<Record<StageId, Goal>> = {
     minutes: 76,
     boss: 0,
     hazard: 0.3,
-    need: 0.1,
+    need: 0.5,
     lanterns: ['guard', 'iron', 'silver'],
     tools: [
       ['oil', 'wind', 'glove'],
@@ -125,9 +125,9 @@ const GOALS: Partial<Record<StageId, Goal>> = {
   },
   abyss: {
     minutes: 88,
-    boss: 20,
+    boss: 16,
     hazard: 0.3,
-    need: 0,
+    need: 0.3,
     lanterns: ['iron', 'guard', 'silver'],
     tools: [
       ['oil', 'wine', 'wind'],

@@ -89,7 +89,8 @@ function Guide() {
         <p>
           {ja`火とランタンを1つずつ、道具を${slots}つまで。
               火はブロックの壊し方を、ランタンは灯りの保ち方を決める。
-              道具は1回の挑戦で使い切る。ただし油瓶、帰還の羽、身代わり人形は、使わずに帰れば残る。`}
+              道具は1回の挑戦で使い切る。ただし油瓶、帰還の羽、身代わり人形は、使わずに帰れば残る。
+              大事な装備で深い層に挑むときは、身代わり人形があると、失敗しても装備を失わずに済む。`}
         </p>
       </Section>
       <Section title="装備を鍛える">
@@ -255,7 +256,7 @@ function Runs() {
 
 function Settings() {
   const { settings } = useSave()
-  const [asking, setAsking] = useState<'reset' | 'import' | null>(null)
+  const [asking, setAsking] = useState<'reset' | 'import' | 'export' | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const pasted = useRef<HTMLTextAreaElement>(null)
   const set = (change: Partial<Save['settings']>) =>
@@ -268,8 +269,13 @@ function Settings() {
     if (!ok) setMessage('ブラウザの設定で、通知が許可されていません。')
   }
   const copy = async () => {
-    await navigator.clipboard.writeText(JSON.stringify(store.get()))
-    setMessage('セーブデータをコピーしました。')
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(store.get()))
+      setMessage('セーブデータをコピーしました。')
+    } catch {
+      // http で開いたときなど、ページからのコピーをブラウザが許さない環境がある
+      setAsking('export')
+    }
   }
   const restore = () => {
     const save = parseSave(pasted.current?.value ?? '')
@@ -344,10 +350,26 @@ function Settings() {
           {message}
         </p>
       )}
+      {asking === 'export' && (
+        <Dialog title="セーブデータをコピーする" onClose={() => setAsking(null)}>
+          <p>自動でコピーできませんでした。下の文字をすべて選んで、コピーしてください。</p>
+          <textarea
+            readOnly
+            rows={6}
+            aria-label="セーブデータ"
+            defaultValue={JSON.stringify(store.get())}
+            onFocus={(e) => e.target.select()}
+            data-focus
+          />
+          <div className="dialog-actions">
+            <Button onClick={() => setAsking(null)}>閉じる</Button>
+          </div>
+        </Dialog>
+      )}
       {asking === 'import' && (
         <Dialog title="セーブデータを読み込む" onClose={() => setAsking(null)}>
           <p>コピーしたセーブデータを貼り付けてください。いまの進み具合は上書きされます。</p>
-          <textarea ref={pasted} rows={6} aria-label="セーブデータ" autoFocus />
+          <textarea ref={pasted} rows={6} aria-label="セーブデータ" data-focus />
           <div className="dialog-actions">
             <Button onClick={() => setAsking(null)}>やめる</Button>
             <Button kind="main" onClick={restore}>
@@ -360,7 +382,7 @@ function Settings() {
         <Dialog title="最初からやり直しますか" onClose={() => setAsking(null)}>
           <p>装備も記録もすべて消え、元に戻せません。</p>
           <div className="dialog-actions">
-            <Button autoFocus onClick={() => setAsking(null)}>
+            <Button data-focus onClick={() => setAsking(null)}>
               やめる
             </Button>
             <Button

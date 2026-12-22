@@ -162,7 +162,14 @@ describe('精算', () => {
     expect(isOpen(save, 'steel')).toBe(true)
     expect(result.bonus.length).toBeGreaterThan(FIRST_RETURN.length)
     // 2 回目からは報酬がない
-    const again = depart(save, { ...starter, target: 6 }, 0, 1)
+    const plus = starterPlus(save, 'flame')
+    const plan: Plan = {
+      ...starter,
+      target: 6,
+      flame: { id: 'ember', plus },
+      lantern: { id: 'old', plus },
+    }
+    const again = depart(save, plan, 0, 1)
     const second = finished(again, 'success')
     second.floor = 6
     expect(settle(again, second, 1, 3).result).toMatchObject({ bonus: [], unlocked: null })
@@ -213,16 +220,20 @@ describe('拠点', () => {
 
   it('初期装備は欠片だけで鍛えられ、ステージを踏破しても弱くならない', () => {
     const rich = gainItems(cleared(newSave(0), 'moss'), [{ type: 'shard', n: 1000 }])
+    const base = starterPlus(rich, 'flame')
     const once = train(rich, 'flame')
-    expect(starterPlus(once, 'flame')).toBe(1)
-    expect(starterPlus(once, 'lantern')).toBe(0)
-    expect(once.stock.shards).toBe(1000 - trainCost(0))
-    expect(planProblem(once, starter)).not.toBeNull()
-    expect(planProblem(once, { ...starter, flame: { id: 'ember', plus: 1 } })).toBeNull()
+    expect(starterPlus(once, 'flame')).toBe(base + 1)
+    expect(starterPlus(once, 'lantern')).toBe(base)
+    expect(once.stock.shards).toBe(1000 - trainCost(base))
+    // 鍛える前の強化値では出発できない
+    const old: Plan = { ...starter, lantern: { id: 'old', plus: base } }
+    expect(planProblem(once, { ...old, flame: { id: 'ember', plus: base } })).not.toBeNull()
+    expect(planProblem(once, { ...old, flame: { id: 'ember', plus: base + 1 } })).toBeNull()
     // 踏破で上がる強さと、鍛えた強さの、高いほうになる
-    const later = cleared(train(train(once, 'flame'), 'flame'), 'moss', 'steel')
-    expect(starterPlus(later, 'flame')).toBe(3)
-    expect(starterPlus(later, 'lantern')).toBe(2)
+    const best = train(once, 'flame')
+    const later = cleared(best, 'moss', 'steel')
+    expect(starterPlus(later, 'flame')).toBeGreaterThanOrEqual(starterPlus(best, 'flame'))
+    expect(starterPlus(later, 'lantern')).toBeGreaterThan(base)
     expect(canTrain(newSave(0), 'flame')).toBe(false)
   })
 

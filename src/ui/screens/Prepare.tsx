@@ -235,7 +235,8 @@ function Slot({
         {label}
         <small>{hint}</small>
         <span className="fit" data-gap={Math.max(-2, Math.min(0, gap))}>
-          目安 +{need} {gap >= 0 ? 'に届いている' : gap === -1 ? 'に少し足りない' : 'には遠い'}
+          目安+{need}
+          {gap >= 0 ? 'に届いている' : gap === -1 ? 'に少し足りない' : 'には遠い'}
         </span>
       </span>
       <ItemLine item={item}>
@@ -432,7 +433,7 @@ function Option({
         onClick={onClick}
       >
         <ItemLine item={item}>
-          <span className="count">{n === Infinity ? 'なくならない' : `残り ${n}`}</span>
+          <span className="count">{n === Infinity ? 'なくならない' : `残り${n}`}</span>
         </ItemLine>
         <span className="option-desc">{itemDesc(item)}</span>
         {stats && <span className="option-stats">{stats}</span>}

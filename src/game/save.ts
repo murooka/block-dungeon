@@ -111,7 +111,6 @@ export const saveSchema = v.object({
 export type Save = v.InferOutput<typeof saveSchema>
 export type Stock = Save['stock']
 export type ActiveRun = v.InferOutput<typeof activeRun>
-export type RunSummary = v.InferOutput<typeof runSummary>
 export type StageRecord = v.InferOutput<typeof stageRecord>
 export type FloorRecord = v.InferOutput<typeof floorRecord>
 export type Goods = v.InferOutput<typeof goods>
