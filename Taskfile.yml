@@ -1,0 +1,45 @@
+version: '3'
+
+tasks:
+  default:
+    desc: タスクの一覧を表示する
+    cmds: [task --list]
+    silent: true
+
+  setup:
+    desc: 依存パッケージをインストールする
+    cmds: [pnpm install]
+
+  dev:
+    desc: 開発サーバーを起動する
+    cmds: ['pnpm dev {{.CLI_ARGS}}']
+
+  dev:lan:
+    desc: 同じ Wi-Fi にあるスマホから開けるように、開発サーバーを起動する
+    cmds: [pnpm dev --host]
+
+  build:
+    desc: 静的ファイルを dist/ に書き出す
+    cmds: [pnpm build]
+
+  preview:
+    desc: dist/ の内容をローカルで配信する
+    deps: [build]
+    cmds: ['pnpm preview {{.CLI_ARGS}}']
+
+  test:
+    desc: テストを実行する
+    cmds: ['pnpm test {{.CLI_ARGS}}']
+
+  format:
+    desc: コードを整形する
+    cmds: [pnpm format]
+
+  check:
+    desc: 整形、静的解析、型、テスト、ビルドをまとめて確かめる
+    cmds:
+      - pnpm format:check
+      - pnpm lint
+      - pnpm typecheck
+      - pnpm test
+      - pnpm build
