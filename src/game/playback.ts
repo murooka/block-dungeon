@@ -5,6 +5,8 @@ import type { ActiveRun } from './save.ts'
 const CATCH_UP_FROM = 2 * TICK_RATE
 /** 追いつく直前に、滑らかに等速へ戻すための時定数(秒) */
 const EASE_SECONDS = 1.4
+/** 追いつくまでに、少なくともこれだけ等速より速く進める(tick/秒)。ないと、最後のわずかな遅れがなかなか消えない。 */
+const MIN_CHASE = 20
 /** 早送り中に層を突破したとき、立ち止まって見せる時間(秒) */
 const HOLD_SECONDS = 0.6
 
@@ -107,7 +109,8 @@ export class Playback {
       this.speed = 1
       return this.stepTo(this.goal(now), each)
     }
-    const want = Math.min(this.top * this.boost, TICK_RATE + behind / (EASE_SECONDS / this.boost))
+    const chase = Math.max(MIN_CHASE, (behind / EASE_SECONDS) * this.boost)
+    const want = Math.min(this.top * this.boost, TICK_RATE + chase)
     const rate = this.speed * TICK_RATE
     // 動き出しは滑らかに速め、追いつくときの減速はそのまま従う
     const next = want < rate ? want : rate + (want - rate) * (1 - Math.exp(-dt * 2.2))

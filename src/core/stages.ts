@@ -59,6 +59,10 @@ export interface StageDef {
   drops: DropTable
 }
 
+/** ステージの中での深さ。最初の層が 0、最後の層が 1 になる。果てなき縦穴では 1 を超えて増える。 */
+export const depthOf = (stage: StageDef, floor: number): number =>
+  (floor - 1) / (Math.min(stage.floors, 12) - 1)
+
 const isSoil = (k: number) => k === B.dirt || k === B.stone
 
 /** 番人の間。周りを岩で囲み、柱と結晶を置く。 */
@@ -94,7 +98,7 @@ const stages: StageDef[] = [
     w: 22,
     h: 30,
     power: 0,
-    tuning: { hp: 1, boss: 1, drain: 0.13, hazard: 1, growth: 0.1, rest: 0.35 },
+    tuning: { hp: 1.16, boss: 0.484, drain: 0.0953, hazard: 1, growth: 0.4, rest: 0.35 },
     clear: 0.85,
     goal: 'ratio',
     curseFrom: 0,
@@ -140,7 +144,7 @@ const stages: StageDef[] = [
     w: 22,
     h: 30,
     power: 2,
-    tuning: { hp: 1, boss: 1, drain: 0.13, hazard: 1, growth: 0.08, rest: 0.35 },
+    tuning: { hp: 0.595, boss: 0.747, drain: 0.128, hazard: 1, growth: 0.28, rest: 0.35 },
     clear: 0.85,
     goal: 'ratio',
     curseFrom: 0,
@@ -189,8 +193,8 @@ const stages: StageDef[] = [
     floors: 9,
     w: 22,
     h: 30,
-    power: 3,
-    tuning: { hp: 1, boss: 1, drain: 0.13, hazard: 1, growth: 0.06, rest: 0.35 },
+    power: 4,
+    tuning: { hp: 1.54, boss: 0.351, drain: 0.11, hazard: 1, growth: 0.25, rest: 0.35 },
     clear: 0.85,
     goal: 'ratio',
     curseFrom: 0,
@@ -252,8 +256,8 @@ const stages: StageDef[] = [
     floors: 10,
     w: 22,
     h: 30,
-    power: 4,
-    tuning: { hp: 1, boss: 1, drain: 0.12, hazard: 1, growth: 0.05, rest: 0.35 },
+    power: 6,
+    tuning: { hp: 2.06, boss: 0.314, drain: 0.0911, hazard: 0.032, growth: 0.22, rest: 0.35 },
     clear: 0.85,
     goal: 'ratio',
     curseFrom: 0,
@@ -309,8 +313,8 @@ const stages: StageDef[] = [
     floors: 10,
     w: 22,
     h: 30,
-    power: 5,
-    tuning: { hp: 1, boss: 1, drain: 0.12, hazard: 1, growth: 0.05, rest: 0.35 },
+    power: 8,
+    tuning: { hp: 1.69, boss: 0.393, drain: 0.077, hazard: 0.351, growth: 0.22, rest: 0.35 },
     clear: 0.85,
     goal: 'ratio',
     curseFrom: 6,
@@ -366,8 +370,8 @@ const stages: StageDef[] = [
     floors: 18,
     w: 16,
     h: 24,
-    power: 6,
-    tuning: { hp: 1, boss: 1, drain: 0.05, hazard: 1, growth: 0.02, rest: 0 },
+    power: 10,
+    tuning: { hp: 1.45, boss: 0.485, drain: 0.132, hazard: 1, growth: 0.11, rest: 0 },
     clear: 0.85,
     goal: 'ratio',
     curseFrom: 0,
@@ -423,8 +427,8 @@ const stages: StageDef[] = [
     floors: 10,
     w: 22,
     h: 30,
-    power: 7,
-    tuning: { hp: 1, boss: 1, drain: 0.12, hazard: 1, growth: 0.05, rest: 0.35 },
+    power: 12,
+    tuning: { hp: 2.02, boss: 0.825, drain: 0.102, hazard: 0.271, growth: 0.22, rest: 0.35 },
     clear: 0.85,
     goal: 'ratio',
     curseFrom: 0,
@@ -477,8 +481,8 @@ const stages: StageDef[] = [
     floors: 9,
     w: 25,
     h: 33,
-    power: 8,
-    tuning: { hp: 1, boss: 1, drain: 0.12, hazard: 1, growth: 0.05, rest: 0.35 },
+    power: 14,
+    tuning: { hp: 1.23, boss: 1, drain: 0.0772, hazard: 0.0802, growth: 0.3, rest: 0.35 },
     clear: 0.85,
     goal: 'seals',
     curseFrom: 0,
@@ -539,13 +543,18 @@ const stages: StageDef[] = [
         if (f >= 4) b.rect(x - 1, y - 1, 3, 3, rng.chance(0.4) ? B.steel : B.stone)
         b.set(x, y, B.seal)
       }
-      if (f >= 3) {
-        for (let n = 0; n < 2; n++) b.scatter(B.portal, 1, (k) => k === B.empty)
-      }
       b.scatter(B.crystal, 4, isSoil)
       b.blobs(B.powder, 3, 1, 2, isSoil)
       b.scatter(B.moss, 3, isSoil)
       b.openStart(startRoom * size + 4.5, 4.5, 2)
+      if (f >= 3) {
+        // 扉のそばに置くと、くぐろうとした火がよそへ飛ばされ続けるので、部屋の内側に限る
+        const inner = (n: number) => n % size >= 2 && n % size <= 6
+        b.scatter(B.portal, 2, (k, x, y) => {
+          const first = Math.floor(x / size) === startRoom && y < size
+          return k === B.empty && inner(x) && inner(y) && !first
+        })
+      }
     },
     drops: {
       flames: [
@@ -579,8 +588,8 @@ const stages: StageDef[] = [
     floors: 7,
     w: 22,
     h: 28,
-    power: 9,
-    tuning: { hp: 1, boss: 1, drain: 0.12, hazard: 1, growth: 0.05, rest: 0.4 },
+    power: 16,
+    tuning: { hp: 1.12, boss: 1, drain: 0.0679, hazard: 0.0662, growth: 0.4, rest: 0.4 },
     clear: 0.85,
     goal: 'ratio',
     curseFrom: 0,
@@ -631,8 +640,8 @@ const stages: StageDef[] = [
     floors: 12,
     w: 22,
     h: 30,
-    power: 10,
-    tuning: { hp: 1, boss: 1, drain: 0.12, hazard: 1, growth: 0.04, rest: 0.35 },
+    power: 18,
+    tuning: { hp: 1.1, boss: 0.468, drain: 0.0668, hazard: 0.0799, growth: 0.17, rest: 0.35 },
     clear: 0.85,
     goal: 'ratio',
     curseFrom: 9,
@@ -684,8 +693,8 @@ stages.push({
   floors: 99,
   w: 22,
   h: 30,
-  power: 10,
-  tuning: { hp: 1, boss: 1, drain: 0.12, hazard: 1, growth: 0.12, rest: 0.35 },
+  power: 18,
+  tuning: { hp: 1.1, boss: 0.45, drain: 0.075, hazard: 0.09, growth: 0.18, rest: 0.3 },
   clear: 0.85,
   goal: 'ratio',
   curseFrom: 0,
@@ -727,7 +736,9 @@ export function buildFloor(stage: StageDef, floor: number, seed: number): FloorB
   const rng = new Rng(mixSeed(seed, stage.no, floor, 1))
   const b = new FloorBuilder(stage.w, stage.h, rng)
   stage.layout(b, floor)
-  const chests = 1 + (rng.chance(0.45) ? 1 : 0) + (floor === stage.floors ? 1 : 0)
+  // 迷宮では封印石だけを壊せば先へ進めるので、見つからずに終わる分だけ宝箱を増やす
+  const spare = stage.goal === 'seals' ? 2 : floor === stage.floors ? 1 : 0
+  const chests = 1 + (rng.chance(0.45) ? 1 : 0) + spare
   b.scatter(B.chest, chests, (k, x, y) => {
     const dx = x - b.start.x
     const dy = y - b.start.y

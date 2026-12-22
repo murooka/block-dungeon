@@ -46,13 +46,13 @@ export interface FlameDef {
   /** 1 秒に進むマスの数 */
   speed: number
   radius: number
-  /** 壊したブロックを跳ね返らずに通り抜ける */
-  pierce?: boolean
+  /** 壊したブロックを通り抜ける。値は、当たったブロックの後ろに並ぶマスへ届くダメージの割合。 */
+  pierce?: readonly number[]
   /** ブロックを壊したとき、火が分かれる確率と、分かれた火の寿命(秒) */
   split?: { chance: number; life: number }
   /** 何回当たるごとに爆ぜるか */
   burst?: { every: number; radius: number; power: number }
-  /** 当たるたびに、近くのブロックへ装甲を無視した稲妻が飛ぶ */
+  /** 当たるたびに、近くのブロックへ装甲を無視した稲妻が飛ぶ。触れると危ないブロックを先に狙う。 */
   bolt?: { targets: number; range: number; power: number; cooldown: number }
   /** 近くの目標へ曲がる強さ */
   homing?: number
@@ -94,7 +94,7 @@ const flames: FlameDef[] = [
     name: '残り火',
     desc: '特別な力のない小さな火。なくなることがない。',
     color: [1.0, 0.72, 0.42],
-    atk: 10,
+    atk: 11.5,
     speed: 15,
     radius: 0.26,
   },
@@ -103,7 +103,7 @@ const flames: FlameDef[] = [
     name: '鉄槌の火',
     desc: '重く、大きく、遅い。一撃がとても強く、装甲の上からでも叩き割る。',
     color: [1.0, 0.5, 0.2],
-    atk: 27,
+    atk: 25.5,
     speed: 9.5,
     radius: 0.4,
   },
@@ -112,29 +112,29 @@ const flames: FlameDef[] = [
     name: '疾風の火',
     desc: '小さく、とても速い。広い場所を飛び回るのが得意で、一撃は軽い。',
     color: [0.45, 0.95, 0.9],
-    atk: 8.5,
+    atk: 9.5,
     speed: 26,
     radius: 0.2,
   },
   {
     id: 'lance',
     name: '貫きの火',
-    desc: '壊したブロックを通り抜けて、まっすぐ進み続ける。壊しきれないと跳ね返る。',
+    desc: '一撃が後ろの2マスまで貫く。壊したブロックは、跳ね返らずに通り抜ける。',
     color: [0.72, 0.62, 1.0],
-    atk: 11,
+    atk: 9.5,
     speed: 15.5,
     radius: 0.24,
-    pierce: true,
+    pierce: [0.6, 0.35],
   },
   {
     id: 'split',
     name: '分かれ火',
     desc: 'ブロックを壊すと、ときどき火が分かれて増える。1つ1つの力は弱い。',
     color: [1.0, 0.92, 0.45],
-    atk: 8.5,
+    atk: 9.2,
     speed: 15,
     radius: 0.22,
-    split: { chance: 0.3, life: 6 },
+    split: { chance: 0.33, life: 7 },
   },
   {
     id: 'burst',
@@ -144,24 +144,24 @@ const flames: FlameDef[] = [
     atk: 8,
     speed: 14.5,
     radius: 0.27,
-    burst: { every: 6, radius: 2.1, power: 1.5 },
+    burst: { every: 6, radius: 2.1, power: 1.8 },
   },
   {
     id: 'bolt',
     name: '稲妻の火',
-    desc: '当たるたびに、近くのブロックへ稲妻が走る。稲妻は装甲を無視する。',
+    desc: '当たるたびに、近くのブロックへ稲妻が走る。稲妻は装甲を抜け、茨や毒茸を先に狙う。',
     color: [0.55, 0.72, 1.0],
     atk: 7,
     speed: 15,
     radius: 0.23,
-    bolt: { targets: 2, range: 3.2, power: 0.65, cooldown: 0.2 },
+    bolt: { targets: 2, range: 3.2, power: 0.72, cooldown: 0.2 },
   },
   {
     id: 'seeker',
     name: '導きの火',
     desc: '近くのブロックや番人へ、吸い寄せられるように曲がる。',
     color: [1.0, 0.55, 0.85],
-    atk: 9,
+    atk: 8.5,
     speed: 15,
     radius: 0.24,
     homing: 0.07,
@@ -174,7 +174,7 @@ const flames: FlameDef[] = [
     atk: 6.5,
     speed: 14,
     radius: 0.26,
-    burn: { power: 0.65, seconds: 4, spread: 0.055 },
+    burn: { power: 0.48, seconds: 4, spread: 0.048 },
   },
 ]
 
@@ -195,8 +195,8 @@ const lanterns: LanternDef[] = [
     id: 'iron',
     name: '鉄のランタン',
     desc: '灯りの容量がとても大きい。重いので、灯りの減りは少し速い。',
-    capacity: 175,
-    drain: 1.15,
+    capacity: 140,
+    drain: 1.1,
     contact: 1,
     poison: 1,
     rest: 0,
@@ -208,7 +208,7 @@ const lanterns: LanternDef[] = [
     name: '旅人のランタン',
     desc: '灯りの減りが遅く、長い旅に向く。容量は小さい。',
     capacity: 85,
-    drain: 0.66,
+    drain: 0.6,
     contact: 1,
     poison: 1,
     rest: 0,
@@ -247,7 +247,7 @@ const lanterns: LanternDef[] = [
     drain: 1,
     contact: 1,
     poison: 1,
-    rest: 0.35,
+    rest: 0.5,
     harvest: 0,
     luck: 0,
   },
@@ -260,7 +260,7 @@ const lanterns: LanternDef[] = [
     contact: 1,
     poison: 1,
     rest: 0,
-    harvest: 0.1,
+    harvest: 0.07,
     luck: 0,
   },
   {
@@ -293,13 +293,13 @@ const tools: ToolDef[] = [
   {
     id: 'bomb',
     name: '火薬玉',
-    desc: '層に入るたびに、ブロックが密集した場所で3回爆発する。',
+    desc: '層に入るたびに、ブロックが密集した場所で2回爆発する。',
     oneshot: false,
   },
   {
     id: 'seed',
     name: '分け火の種',
-    desc: '層に入るたびに火が4つに分かれ、40秒のあいだ一緒に掘る。',
+    desc: '層に入るたびに火が5つに分かれ、50秒のあいだ一緒に掘る。',
     oneshot: false,
   },
   {
@@ -311,7 +311,7 @@ const tools: ToolDef[] = [
   {
     id: 'incense',
     name: '解毒の香',
-    desc: '毒を受けなくなる。',
+    desc: '毒で失う灯りが7割少なくなる。',
     oneshot: false,
   },
   {
@@ -323,13 +323,13 @@ const tools: ToolDef[] = [
   {
     id: 'wind',
     name: '追い風の札',
-    desc: '火の速さが25%上がる。',
+    desc: '火の速さが15%上がる。',
     oneshot: false,
   },
   {
     id: 'whistle',
     name: '導きの笛',
-    desc: '火が2秒間どこにも当たらないと、近くのブロックへ向きを変える。',
+    desc: '壁で跳ね返った火が、残っているブロックや封印石の方へ飛びやすくなる。',
     oneshot: false,
   },
   {

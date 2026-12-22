@@ -11,5 +11,13 @@
   },
   "rules": {
     "unicorn/consistent-function-scoping": "off"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["scripts/**"],
+      "rules": {
+        "unicorn/require-post-message-target-origin": "off"
+      }
+    }
+  ]
 }

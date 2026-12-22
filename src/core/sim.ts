@@ -10,9 +10,9 @@ import {
   LIGHT_GROWTH,
   type ToolId,
 } from './gear.ts'
-import { type LootItem, rollChest } from './loot.ts'
+import { type LootItem, rollChest, rollGear, shardUnit } from './loot.ts'
 import { mixSeed, powInt, Rng } from './rng.ts'
-import { buildFloor, type StageDef, STAGES } from './stages.ts'
+import { buildFloor, depthOf, type StageDef, STAGES } from './stages.ts'
 import {
   type FloorStats,
   type LogEntry,
@@ -47,9 +47,16 @@ const MAX_STRIDE = 0.34
 const JITTER = 0.3
 /** 縦か横にまっすぐ往復し続けないための、各軸の最小成分 */
 const MIN_AXIS = 0.17
-/** 外壁で跳ね返るとき、残っているブロックの方へ向かう確率と、探すマスの数 */
-const WALL_AIM = 0.6
-const WALL_AIM_TRIES = 6
+/** 外壁で跳ね返るとき、残っているブロックの方へ向かう確率と、探すマスの数。2 つ目は導きの笛がある場合。 */
+const WALL_AIM = [0.6, 0.75] as const
+const WALL_AIM_TRIES = [6, 40] as const
+/**
+ * 封印石を砕けない時間が続くほど、封印石のほうから火を強く呼ぶようになる。その強さが最大になるまでの時間。
+ * 運だけで同じ場所を何十分も迷い、浅い層で失敗することを防ぐ。
+ */
+const CALL_TICKS = 3 * 60 * TICK_RATE
+/** 抜け穴を通ったあと、次の抜け穴に入れるようになるまでの時間。2 つ目は、封印石に強く呼ばれているとき。 */
+const PORTAL_REST = [90, 20 * TICK_RATE] as const
 /**
  * 火勢。火が 1 つだけのときに、この数のブロックを壊すと、火が分かれて一時的に増える。
  * 分かれているあいだも溜まるようにすると、分裂が分裂を呼んで層が一瞬で終わる。
@@ -57,8 +64,13 @@ const WALL_AIM_TRIES = 6
 export const VIGOR_GOAL = 32
 const VIGOR_SPLIT = 3
 const VIGOR_SECONDS = 9
+/** 深い層ほど闇が濃く、灯りを多く失う。最初の層での倍率と、最後の層までに増える量。 */
+const DARK_BASE = 0.55
+const DARK_GROWTH = 0.9
 /** 同じ層にこれより長く留まると、闇が濃くなって灯りの減りが速くなる */
 const DEEP_DARK_TICKS = 15 * 60 * TICK_RATE
+/** 闇が濃くなり始めてから、灯りの減りが 1 倍分だけ増えるまでの時間 */
+const DEEP_DARK_PACE = 8 * 60 * TICK_RATE
 /** 1 つの蔦が生え直せる回数。上限がないと、壊す速さと釣り合って層が終わらなくなる。 */
 const MAX_REGROW = 2
 
@@ -88,9 +100,9 @@ function deriveStats(cfg: RunConfig) {
   const has = (id: ToolId) => cfg.tools.includes(id)
   return {
     atk: flameAtk(cfg.flame.id, cfg.flame.plus),
-    speed: f.speed * (has('wind') ? 1.25 : 1),
+    speed: f.speed * (has('wind') ? 1.15 : 1),
     radius: f.radius,
-    pierce: f.pierce ?? false,
+    pierce: f.pierce ?? null,
     split: f.split ?? null,
     childAtk: f.split ? SPLIT_FLAME_CHILD_ATK : CHILD_ATK,
     burst: f.burst ?? null,
@@ -101,7 +113,7 @@ function deriveStats(cfg: RunConfig) {
     capacity: lanternCapacity(cfg.lantern.id, cfg.lantern.plus),
     drain: l.drain,
     contact: l.contact * (has('glove') ? 0.5 : 1),
-    poison: has('incense') ? 0 : l.poison,
+    poison: l.poison * (has('incense') ? 0.3 : 1),
     rest: l.rest,
     harvest: l.harvest * powInt(LIGHT_GROWTH, cfg.lantern.plus),
     luck: l.luck + (has('bell') ? 0.6 : 0),
@@ -198,9 +210,12 @@ export class Sim {
   private portals: number[] = []
   /** 各マスから、いちばん近い封印石までの歩数。封印石のある層だけで使う。 */
   private flow: Int16Array | null = null
+  /** 最後に封印石を砕いた時点(層に入ってからの tick) */
+  private sealAt = 0
   private warned = false
   private bossFloor = false
   private readonly candidates = new Int32Array(256)
+  private readonly risky = new Int32Array(256)
 
   // 層ごとに決まる倍率
   private hpScale = 1
@@ -287,7 +302,8 @@ export class Sim {
     const t = stage.tuning
     this.hpScale = t.hp * powInt(ATK_GROWTH, stage.power) * (1 + t.growth * (floor - 1))
     this.armorScale = powInt(ATK_GROWTH, stage.power)
-    this.lightScale = powInt(LIGHT_GROWTH, stage.power)
+    this.lightScale =
+      powInt(LIGHT_GROWTH, stage.power) * (DARK_BASE + DARK_GROWTH * depthOf(stage, floor))
     this.drainPerTick = (t.drain * this.lightScale * this.stats.drain) / TICK_RATE
     this.atkNow = this.stats.atk
     if (this.stats.wine && floor === this.target) {
@@ -341,6 +357,7 @@ export class Sim {
     this.bossFloor = this.bosses.length > 0
     this.cur.boss = b.bosses[0]?.id ?? null
     this.flow = null
+    this.sealAt = 0
     if (this.sealsTotal > 0) this.updateFlow()
 
     this.vigor = 0
@@ -370,17 +387,19 @@ export class Sim {
     this.closeFloorStats()
     this.log.push({ t: this.tick, k: 'clear', floor: this.floor })
     const { stage } = this
-    const shards = Math.round((3 + stage.power * 1.5) * (1 + this.floor * 0.25))
+    const shards = Math.round(shardUnit(stage.power) * (0.3 + this.floor * 0.05))
     this.loot.push({ type: 'shard', n: shards })
     this.events.floorClear(this.floor)
     if (this.floor >= this.target) {
+      // 目標の層まで進めば、必ず装備が 1 つ手に入る
+      this.gain(rollGear(stage, this.floor, this.lootRng), this.bx[0]!, this.by[0]!)
       this.finish('success')
       return
     }
     const cursed = stage.curseFrom > 0 && this.floor >= stage.curseFrom
     const rest = (stage.tuning.rest + this.stats.rest) * (cursed ? 0.5 : 1)
     // 休憩がまったくないステージでは、焚き火のランタンでも少ししか休めない
-    const amount = stage.tuning.rest === 0 ? this.stats.rest * 0.2 : rest
+    const amount = stage.tuning.rest === 0 ? this.stats.rest * 0.08 : rest
     this.heal(amount * this.stats.capacity, this.bx[0]!, this.by[0]!)
     this.poisonTicks = 0
     this.phase = 'stairs'
@@ -406,7 +425,9 @@ export class Sim {
 
   private drainLight(): void {
     let d = this.drainPerTick
-    if (this.floorTick > DEEP_DARK_TICKS) d *= 1 + (this.floorTick - DEEP_DARK_TICKS) / 14400
+    if (this.floorTick > DEEP_DARK_TICKS) {
+      d *= 1 + (this.floorTick - DEEP_DARK_TICKS) / DEEP_DARK_PACE
+    }
     this.light -= d
     this.lost[0]! += d
     if (this.poisonTicks > 0) {
@@ -512,8 +533,8 @@ export class Sim {
     for (let i = 0; i < n; i++) {
       px[i] = bx[i]!
       py[i] = by[i]!
-      if (stats.homing > 0) this.steer(i, stats.homing)
-      else if (stats.whistle && i === 0 && this.floorTick - this.hitAt[0]! > 120) this.steer(i, 0.2)
+      // 番人は大きく、少し曲げるだけで当て続けられるので、曲がる力を弱める
+      if (stats.homing > 0) this.steer(i, stats.homing * (this.bosses.length > 0 ? 0.7 : 1))
       const len = this.slowUntil[i]! > this.floorTick ? base * 0.55 : base
       const parts = len > MAX_STRIDE ? Math.ceil(len / MAX_STRIDE) : 1
       const stride = len / parts
@@ -634,13 +655,15 @@ export class Sim {
    */
   private leaveWall(i: number): void {
     const { rng, kind, w } = this
-    if (rng.chance(WALL_AIM)) {
+    const guided = this.stats.whistle ? 1 : 0
+    const call = this.sealCall()
+    if (rng.chance(WALL_AIM[guided] + (0.95 - WALL_AIM[guided]) * call)) {
       const boss = this.bosses[0]
-      let to = this.flow ? this.alongFlow(i, 3) : -1
+      let to = !this.flow ? -1 : this.seenFlow(i, (guided ? 4 : 3) + Math.round(call * 5))
       if (boss && rng.chance(0.5)) {
         to = (boss.y + rng.int(boss.h)) * w + boss.x + rng.int(boss.w)
       }
-      for (let t = 0; to < 0 && t < WALL_AIM_TRIES; t++) {
+      for (let t = 0; to < 0 && t < WALL_AIM_TRIES[guided]; t++) {
         const c = rng.int(kind.length)
         if (breakable(kind[c]!)) to = c
       }
@@ -655,10 +678,15 @@ export class Sim {
     this.turn(i, JITTER * 0.4)
   }
 
+  /** 封印石が火を呼ぶ強さ。0〜1 */
+  private sealCall(): number {
+    return this.flow ? Math.min(1, (this.floorTick - this.sealAt) / CALL_TICKS) : 0
+  }
+
   /** 近くの目標へ曲げる */
   private steer(i: number, strength: number): void {
     if (((this.floorTick + i) & 7) === 0 || this.aim[i] === -1) {
-      const near = this.flow && this.shades.length === 0 ? this.alongFlow(i, 4) : -1
+      const near = this.flow && this.shades.length === 0 ? this.seenFlow(i, 4) : -1
       this.aim[i] = near >= 0 ? near : this.nearest(this.bx[i]!, this.by[i]!)
     }
     const t = this.aim[i]!
@@ -725,6 +753,31 @@ export class Sim {
       }
     }
     return c
+  }
+
+  /** 封印石への道のりを reach 歩まで進んだうち、岩盤に遮られずに見通せる、いちばん先のマス */
+  private seenFlow(i: number, reach: number): number {
+    let best = -1
+    for (let steps = 1; steps <= reach; steps++) {
+      const c = this.alongFlow(i, steps)
+      if (c < 0 || !this.sees(this.bx[i]!, this.by[i]!, c)) break
+      best = c
+    }
+    return best
+  }
+
+  /** 点 (x, y) からマス c の中心まで、岩盤がないか */
+  private sees(x: number, y: number, c: number): boolean {
+    const { w, kind } = this
+    const dx = (c % w) + 0.5 - x
+    const dy = Math.floor(c / w) + 0.5 - y
+    const n = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) * 3)
+    for (let k = 1; k <= n; k++) {
+      const cx = Math.floor(x + (dx * k) / n)
+      const cy = Math.floor(y + (dy * k) / n)
+      if (kind[cy * w + cx] === B.wall) return false
+    }
+    return true
   }
 
   /** 目標にするマス。番人、影、封印石、近くのブロックの順に優先する。 */
@@ -819,8 +872,10 @@ export class Sim {
     } else {
       events.hit(c, x, y, k, dmg)
     }
-    if (boss) this.damageBoss(boss, dmg)
+    // 貫きの火は、番人にも深く刺さる。後ろへ抜けないぶん、効き目は 1 マス先への一撃だけにする。
+    if (boss) this.damageBoss(boss, dmg * (1 + (stats.pierce?.[1] ?? 0)))
     else this.damage(c, dmg)
+    if (stats.pierce && !boss) this.skewer(c, i, raw)
 
     if (stats.burst && ++this.hits[i]! >= stats.burst.every) {
       this.hits[i] = 0
@@ -837,7 +892,28 @@ export class Sim {
         this.splitAt(cx, cy, 1, stats.split.life, this.gen[i]! + 1)
       }
     }
-    return stats.pierce && this.kind[c] === B.empty
+    return stats.pierce !== null && this.kind[c] === B.empty
+  }
+
+  /** 当たったマスの後ろに並ぶブロックへ、貫いた分のダメージを与える */
+  private skewer(c: number, i: number, raw: number): void {
+    const { w, h, kind, stats } = this
+    const x = (c % w) + 0.5
+    const y = Math.floor(c / w) + 0.5
+    for (const [n, share] of stats.pierce!.entries()) {
+      const xx = Math.floor(x + this.dx[i]! * (n + 1) * 1.2)
+      const yy = Math.floor(y + this.dy[i]! * (n + 1) * 1.2)
+      if (xx < 0 || yy < 0 || xx >= w || yy >= h) return
+      const to = yy * w + xx
+      const k = kind[to]!
+      if (k === B.wall || k === B.boss || k === B.portal) return
+      if (k === B.empty) continue
+      const power = raw * share
+      const armor = BLOCKS[k]!.armor * this.armorScale * stats.armorMul
+      const dmg = Math.max(power * 0.06, power - armor)
+      this.events.hit(to, xx + 0.5, yy + 0.5, k, dmg)
+      this.damage(to, dmg)
+    }
   }
 
   private bossAt(c: number): BossState | null {
@@ -910,6 +986,7 @@ export class Sim {
         break
       case B.seal:
         this.seals--
+        this.sealAt = this.floorTick
         if (this.seals > 0) this.updateFlow()
         break
       case B.shade:
@@ -921,11 +998,14 @@ export class Sim {
   private dropChest(x: number, y: number): void {
     const count = 1 + (this.lootRng.chance(this.stats.luck) ? 1 : 0)
     for (let n = 0; n < count; n++) {
-      const item = rollChest(this.stage, this.floor, this.lootRng)
-      this.loot.push(item)
-      this.log.push({ t: this.tick, k: 'loot', item })
-      this.events.loot(item, x, y)
+      this.gain(rollChest(this.stage, this.floor, this.lootRng), x, y)
     }
+  }
+
+  private gain(item: LootItem, x: number, y: number): void {
+    this.loot.push(item)
+    this.log.push({ t: this.tick, k: 'loot', item })
+    this.events.loot(item, x, y)
   }
 
   private burnFuses(): void {
@@ -976,13 +1056,14 @@ export class Sim {
   }
 
   private castBolt(from: number, i: number, raw: number): void {
-    const { w, h, kind, candidates } = this
+    const { w, h, kind, candidates, risky } = this
     const bolt = this.stats.bolt!
     this.ready[i] = this.floorTick + Math.round(bolt.cooldown * TICK_RATE)
     const x = this.bx[i]!
     const y = this.by[i]!
     const r = bolt.range
     let n = 0
+    let m = 0
     for (let yy = Math.max(0, Math.floor(y - r)); yy <= Math.min(h - 1, y + r); yy++) {
       for (let xx = Math.max(0, Math.floor(x - r)); xx <= Math.min(w - 1, x + r); xx++) {
         const c = yy * w + xx
@@ -990,13 +1071,18 @@ export class Sim {
         if (c === from || (!breakable(k) && k !== B.boss)) continue
         const ex = xx + 0.5 - x
         const ey = yy + 0.5 - y
-        if (ex * ex + ey * ey <= r * r) candidates[n++] = c
+        if (ex * ex + ey * ey > r * r) continue
+        const def = BLOCKS[k]!
+        if (def.contact > 0 || def.poison > 0) risky[m++] = c
+        else candidates[n++] = c
       }
     }
-    for (let t = 0; t < bolt.targets && n > 0; t++) {
-      const j = this.rng.int(n)
-      const c = candidates[j]!
-      candidates[j] = candidates[--n]!
+    for (let t = 0; t < bolt.targets && n + m > 0; t++) {
+      const list = m > 0 ? risky : candidates
+      const last = m > 0 ? --m : --n
+      const j = this.rng.int(last + 1)
+      const c = list[j]!
+      list[j] = list[last]!
       this.events.bolt(x, y, (c % w) + 0.5, Math.floor(c / w) + 0.5)
       if (kind[c] === B.boss) {
         const b = this.bossAt(c)
@@ -1024,7 +1110,9 @@ export class Sim {
     const y0 = this.by[i]!
     this.bx[i] = this.px[i] = px + dx + 0.5
     this.by[i] = this.py[i] = py + dy + 0.5
-    this.noPortal[i] = this.floorTick + 90
+    // 封印石への道の途中に抜け穴があると、戻ってくるたびに吸い込まれて先へ進めないことがある
+    const [usual, called] = PORTAL_REST
+    this.noPortal[i] = this.floorTick + Math.round(usual + (called - usual) * this.sealCall())
     this.events.teleport(x0, y0, this.bx[i]!, this.by[i]!)
     return false
   }
@@ -1059,7 +1147,7 @@ export class Sim {
       if (burning[c] === 0) continue
       const factor = BLOCKS[kind[c]!]!.burn
       burning[c]!--
-      this.damage(c, power * Math.min(1.2, 0.35 + factor))
+      this.damage(c, power * Math.min(1, 0.1 + factor))
       const x = c % w
       const y = Math.floor(c / w)
       for (const [dx, dy] of DIRS) {
@@ -1169,15 +1257,15 @@ export class Sim {
     const { stats, floorTick } = this
     if (stats.seed && floorTick === 45) {
       this.events.tool('seed')
-      this.splitAt(this.bx[0]!, this.by[0]!, 3, 40, 1)
+      this.splitAt(this.bx[0]!, this.by[0]!, 4, 50, 1)
     }
-    if (stats.bomb && floorTick >= 90 && floorTick <= 210 && (floorTick - 90) % 60 === 0) {
+    if (stats.bomb && floorTick >= 90 && floorTick <= 150 && (floorTick - 90) % 60 === 0) {
       if (floorTick === 90) this.events.tool('bomb')
       const c = this.densest()
       if (c >= 0) {
         const x = (c % this.w) + 0.5
         const y = Math.floor(c / this.w) + 0.5
-        this.explode(x, y, 2.8, 60 * this.hpScale, B.powder)
+        this.explode(x, y, 2.3, 45 * this.hpScale, B.powder)
       }
     }
   }

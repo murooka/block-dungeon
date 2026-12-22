@@ -1,21 +1,37 @@
 import { describe, expect, it } from 'vitest'
 import { runToEnd, Sim } from '../core/sim.ts'
 import type { LootItem } from '../core/loot.ts'
+import { STAGES } from '../core/stages.ts'
 import {
   buy,
   canForge,
+  canRestock,
+  canTrain,
   depart,
   forge,
+  forgeMaterials,
   gainItems,
   gearCount,
   type Plan,
   planProblem,
   refund,
+  restock,
   scrapGear,
   settle,
+  train,
 } from './actions.ts'
 import { healClock, Playback, realTick } from './playback.ts'
-import { FIRST_RETURN, forgeCost, isOpen, starterPlus, toolSlots } from './rules.ts'
+import {
+  FIRST_RETURN,
+  forgeCost,
+  isOpen,
+  restockCost,
+  starterPlus,
+  stockMerchant,
+  toolSlots,
+  trainCost,
+  trainLimit,
+} from './rules.ts'
 import { type ActiveRun, loadSave, newSave, parseSave, type Save, storeSave } from './save.ts'
 
 const starter: Plan = {
@@ -166,13 +182,59 @@ describe('精算', () => {
 })
 
 describe('拠点', () => {
-  it('同じ装備 2 つと欠片で鍛えられる', () => {
-    const twin = gainItems(stocked(), [items[0]!, { type: 'shard', n: 100 }])
-    expect(canForge(twin, 'flame', 'hammer', 1)).toBe(true)
-    const after = forge(twin, 'flame', 'hammer', 1)
-    expect(after.stock.flames).toEqual([{ id: 'hammer', plus: 2, n: 1 }])
+  it('強化値が同じ装備を素材にして鍛えられる。種類は違ってもよい', () => {
+    const rich = gainItems(stocked(), [{ type: 'shard', n: 100 }])
+    expect(canForge(rich, 'flame', 'hammer', 1)).toBe(false)
+    const pair = gainItems(rich, [
+      { type: 'flame', id: 'gale', plus: 1 },
+      { type: 'flame', id: 'lance', plus: 0 },
+      { type: 'lantern', id: 'hearth', plus: 1 },
+    ])
+    expect(forgeMaterials(pair, 'flame', 'hammer', 1)).toEqual([{ id: 'gale', plus: 1, n: 1 }])
+    const after = forge(pair, 'flame', 'hammer', 1, 'gale')
+    expect(after.stock.flames).toEqual([
+      { id: 'lance', plus: 0, n: 1 },
+      { id: 'hammer', plus: 2, n: 1 },
+    ])
     expect(after.stock.shards).toBe(100 - forgeCost(1))
     expect(canForge(after, 'flame', 'hammer', 2)).toBe(false)
+    // 強化値が違うものは、素材にできない
+    expect(() => forge(pair, 'flame', 'hammer', 1, 'lance')).toThrow()
+  })
+
+  it('自分自身を素材にはできない', () => {
+    const one = gainItems(stocked(), [{ type: 'shard', n: 100 }])
+    expect(() => forge(one, 'flame', 'hammer', 1, 'hammer')).toThrow()
+    const twin = gainItems(one, [items[0]!])
+    expect(forge(twin, 'flame', 'hammer', 1, 'hammer').stock.flames).toEqual([
+      { id: 'hammer', plus: 2, n: 1 },
+    ])
+  })
+
+  it('初期装備は欠片だけで鍛えられ、ステージを踏破しても弱くならない', () => {
+    const rich = gainItems(cleared(newSave(0), 'moss'), [{ type: 'shard', n: 1000 }])
+    const once = train(rich, 'flame')
+    expect(starterPlus(once, 'flame')).toBe(1)
+    expect(starterPlus(once, 'lantern')).toBe(0)
+    expect(once.stock.shards).toBe(1000 - trainCost(0))
+    expect(planProblem(once, starter)).not.toBeNull()
+    expect(planProblem(once, { ...starter, flame: { id: 'ember', plus: 1 } })).toBeNull()
+    // 踏破で上がる強さと、鍛えた強さの、高いほうになる
+    const later = cleared(train(train(once, 'flame'), 'flame'), 'moss', 'steel')
+    expect(starterPlus(later, 'flame')).toBe(3)
+    expect(starterPlus(later, 'lantern')).toBe(2)
+    expect(canTrain(newSave(0), 'flame')).toBe(false)
+  })
+
+  it('初期装備は、いちばん先のステージの目安より 1 高いところまでしか鍛えられない', () => {
+    let save = gainItems(cleared(newSave(0), 'moss'), [{ type: 'shard', n: 99_999 }])
+    expect(trainLimit(save)).toBe(STAGES.steel.power + 1)
+    while (canTrain(save, 'flame')) save = train(save, 'flame')
+    expect(starterPlus(save, 'flame')).toBe(STAGES.steel.power + 1)
+    expect(() => train(save, 'flame')).toThrow()
+    // 次のステージが開くと、また鍛えられる
+    const next = { ...save, stages: cleared(save, 'moss', 'steel').stages }
+    expect(canTrain(next, 'flame')).toBe(true)
   })
 
   it('分解すると欠片になる', () => {
@@ -191,10 +253,42 @@ describe('拠点', () => {
     expect(() => buy(after, 0)).toThrow()
   })
 
+  it('欠片を払うと、行商人の品ぞろえが入れ替わる', () => {
+    const rich = gainItems(newSave(0), [{ type: 'shard', n: 500 }])
+    // 1 度も挑戦していなければ、店はまだ開いていない
+    expect(canRestock(rich)).toBe(false)
+    const open = buy({ ...rich, merchant: stockMerchant(rich, 1) }, 2)
+    const after = restock(open, 2)
+    expect(after.stock.shards).toBe(open.stock.shards - restockCost(open))
+    expect(after.merchant).toHaveLength(4)
+    expect(after.merchant.every((g) => !g.sold)).toBe(true)
+    expect(after.merchant).not.toEqual(open.merchant)
+    const poor = { ...open, stock: { ...open.stock, shards: restockCost(open) - 1 } }
+    expect(() => restock(poor, 2)).toThrow()
+  })
+
+  it('深くまで進んだことがあるほど、行商人の装備は強くなる', () => {
+    const at = (best: number) => {
+      const save = cleared(newSave(0), 'moss', 'steel', 'garden', 'thorn')
+      const visited = {
+        ...save,
+        stages: { ...save.stages, swamp: { tries: 1, clears: 0, best, floors: [] } },
+      }
+      const plus = Array.from({ length: 30 }, (_, seed) => stockMerchant(visited, seed))
+        .flat()
+        .flatMap((g) => ('plus' in g.item ? [g.item.plus] : []))
+      return [Math.min(...plus), Math.max(...plus)]
+    }
+    const { power, floors } = STAGES.swamp
+    expect(at(0)).toEqual([power - 2, power - 1])
+    expect(at(Math.ceil(floors * 0.6))).toEqual([power - 1, power])
+    expect(at(floors - 1)).toEqual([power - 1, power])
+  })
+
   it('クリアしたステージが増えると、初期装備が強くなり、道具の枠が増える', () => {
-    expect([starterPlus(newSave(0)), toolSlots(newSave(0))]).toEqual([0, 2])
+    expect([starterPlus(newSave(0), 'flame'), toolSlots(newSave(0))]).toEqual([0, 2])
     const later = cleared(newSave(0), 'moss', 'steel', 'garden')
-    expect(starterPlus(later)).toBeGreaterThan(0)
+    expect(starterPlus(later, 'flame')).toBeGreaterThan(0)
     expect(toolSlots(later)).toBe(3)
   })
 })
@@ -269,6 +363,11 @@ describe('保存', () => {
     const save = depart(stocked(), equipped, 5, 7)
     storeSave(storage, save)
     expect(loadSave(storage, 9)).toEqual({ save, recovered: 'none' })
+  })
+
+  it('初期装備を鍛える機能がなかったころのデータも読める', () => {
+    const { starter: _, ...old } = stocked()
+    expect(parseSave(JSON.stringify(old))).toEqual(stocked())
   })
 
   it('壊れていたら控えから戻し、控えもなければ新しく始める', () => {

@@ -20,8 +20,8 @@ class GameStore {
   private result: RunResult | null = null
   private readonly listeners = new Set<Listener>()
   readonly recovered: LoadResult['recovered']
-  /** ほかのタブが遊んでいるあいだは、保存しない */
-  frozen = false
+  /** あとから開いた別のタブに、遊ぶ場所を譲ったか。譲ったあとは保存しない。 */
+  private away = false
 
   constructor() {
     const loaded = loadSave(localStorage, Date.now())
@@ -31,6 +31,7 @@ class GameStore {
 
   readonly get = (): Save => this.save
   readonly getResult = (): RunResult | null => this.result
+  readonly isAway = (): boolean => this.away
 
   readonly subscribe = (listener: Listener): (() => void) => {
     this.listeners.add(listener)
@@ -72,8 +73,23 @@ class GameStore {
     this.update(() => newSave(Date.now()))
   }
 
+  /**
+   * セーブデータを書き換えるタブを 1 つに絞る。いちばん新しく開いたタブを優先する。
+   * 2 つのタブが同時に書き込むと、片方の進み具合が消えてしまう。
+   */
+  claim(): void {
+    // http で配信したときなど、Web Locks を使えない環境では何もしない
+    if (!('locks' in navigator)) return
+    navigator.locks
+      .request('tomoshibi.play', { steal: true }, () => new Promise<never>(() => {}))
+      .catch(() => {
+        this.away = true
+        this.notify()
+      })
+  }
+
   private persist(): void {
-    if (this.frozen) return
+    if (this.away) return
     try {
       storeSave(localStorage, this.save)
     } catch (e) {
@@ -86,6 +102,7 @@ export const store = new GameStore()
 export const useSave = (): Save => useSyncExternalStore(store.subscribe, store.get)
 export const useResult = (): RunResult | null =>
   useSyncExternalStore(store.subscribe, store.getResult)
+export const useAway = (): boolean => useSyncExternalStore(store.subscribe, store.isAway)
 
 /** 演出を控えめにするか。設定がなければ OS の設定に従う。 */
 export const isCalm = (save: Save): boolean =>

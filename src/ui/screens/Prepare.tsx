@@ -35,12 +35,11 @@ type Picking = 'flame' | 'lantern' | number | null
 
 /** 前に同じステージへ挑んだときの構成を、まだ持っている範囲で引き継ぐ */
 function initialPlan(save: Save, stage: StageDef): Plan {
-  const plus = starterPlus(save)
   const plan: Plan = {
     stage: stage.id,
     target: Math.min(stage.floors, stageRecord(save, stage.id).best + 1),
-    flame: { id: STARTER_FLAME, plus },
-    lantern: { id: STARTER_LANTERN, plus },
+    flame: { id: STARTER_FLAME, plus: starterPlus(save, 'flame') },
+    lantern: { id: STARTER_LANTERN, plus: starterPlus(save, 'lantern') },
     tools: [],
   }
   const last = save.runs.find((r) => r.cfg.stage === stage.id)?.cfg
@@ -149,7 +148,10 @@ function FloorPicker({
   const shown =
     stage.id === 'endless' ? Math.min(stage.floors, Math.max(10, best + 6)) : stage.floors
   return (
-    <Section title="どこまで進むか" note="目標の層を突破すると、拾ったものを持って帰れる。">
+    <Section
+      title="どこまで進むか"
+      note="目標の層を突破すると、拾ったものを持って帰れる。目標の層では、深さに見合った装備が必ず1つ見つかる。"
+    >
       <div className="floors" role="radiogroup" aria-label="目標の層">
         {Array.from({ length: shown }, (_, i) => i + 1).map((n) => (
           <label
@@ -321,15 +323,15 @@ function Picker({
   onPick: (plan: Plan) => void
   onClose: () => void
 }) {
-  const { stock, ...save } = useSave()
-  const plus = starterPlus({ ...save, stock })
+  const save = useSave()
+  const { stock } = save
   const choose = (next: Plan) => {
     onPick(next)
     onClose()
   }
   if (picking === 'flame') {
     const own: { id: FlameId; plus: number; n: number }[] = [
-      { id: STARTER_FLAME, plus, n: Infinity },
+      { id: STARTER_FLAME, plus: starterPlus(save, 'flame'), n: Infinity },
       ...stock.flames.toSorted(
         (a, b) => b.plus - a.plus || FLAME_IDS.indexOf(a.id) - FLAME_IDS.indexOf(b.id),
       ),
@@ -353,7 +355,7 @@ function Picker({
   }
   if (picking === 'lantern') {
     const own: { id: LanternId; plus: number; n: number }[] = [
-      { id: STARTER_LANTERN, plus, n: Infinity },
+      { id: STARTER_LANTERN, plus: starterPlus(save, 'lantern'), n: Infinity },
       ...stock.lanterns.toSorted(
         (a, b) => b.plus - a.plus || LANTERN_IDS.indexOf(a.id) - LANTERN_IDS.indexOf(b.id),
       ),

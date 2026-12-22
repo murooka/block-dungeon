@@ -11,19 +11,22 @@ import {
   isCleared,
   isOpen,
   MAX_PLUS,
+  restockCost,
   STARTER_FLAME,
   STARTER_LANTERN,
   starterPlus,
   stockMerchant,
   toolScrap,
   toolSlots,
+  trainCost,
+  trainLimit,
 } from './rules.ts'
 import type { FloorRecord, Save, Stock } from './save.ts'
 
 // どの関数も渡されたセーブを書き換えず、新しいセーブを返す
 
-type GearKind = 'flame' | 'lantern'
-interface Stack {
+export type GearKind = 'flame' | 'lantern'
+export interface Stack {
   id: string
   plus: number
   n: number
@@ -98,7 +101,7 @@ export function planProblem(save: Save, plan: Plan): string | null {
   for (const kind of ['flame', 'lantern'] as const) {
     const gear: Gear<string> = plan[kind]
     if (isStarter(kind, gear.id)) {
-      if (gear.plus !== starterPlus(save)) return '初期装備の強化値が違います'
+      if (gear.plus !== starterPlus(save, kind)) return '初期装備の強化値が違います'
     } else if (gearCount(save.stock, kind, gear.id, gear.plus) < 1) {
       return '持っていない装備です'
     }
@@ -266,18 +269,58 @@ function mergeFloors(records: FloorRecord[], sim: Sim): FloorRecord[] {
 
 // ---------------------------------------------------------------- 拠点でできること
 
-/** 同じ装備 2 つから、強化値が 1 高い装備を 1 つ作る */
-export function forge(save: Save, kind: GearKind, id: string, plus: number): Save {
-  if (!canForge(save, kind, id, plus)) throw new Error('鍛えられません')
-  let stock = stockGear(save.stock, kind, id, plus, -2)
+/** 装備を鍛えるときに、素材として使える装備。強化値が同じなら、種類は違ってもよい。 */
+export function forgeMaterials(save: Save, kind: GearKind, id: string, plus: number): Stack[] {
+  const list: Stack[] = kind === 'flame' ? save.stock.flames : save.stock.lanterns
+  return list
+    .filter((s) => s.plus === plus)
+    .map((s) => (s.id === id ? { ...s, n: s.n - 1 } : s))
+    .filter((s) => s.n > 0)
+}
+
+/** 装備を 1 つ素材にして、もう 1 つの強化値を 1 上げる */
+export function forge(
+  save: Save,
+  kind: GearKind,
+  id: string,
+  plus: number,
+  material: string,
+): Save {
+  const usable = forgeMaterials(save, kind, id, plus).some((s) => s.id === material)
+  if (!usable || !canForge(save, kind, id, plus)) throw new Error('鍛えられません')
+  let stock = stockGear(save.stock, kind, id, plus, -1)
+  stock = stockGear(stock, kind, material, plus, -1)
   stock = stockGear(stock, kind, id, plus + 1, 1)
   return { ...save, stock: { ...stock, shards: stock.shards - forgeCost(plus) } }
 }
 
 export const canForge = (save: Save, kind: GearKind, id: string, plus: number): boolean =>
   plus < MAX_PLUS &&
-  gearCount(save.stock, kind, id, plus) >= 2 &&
+  gearCount(save.stock, kind, id, plus) > 0 &&
+  forgeMaterials(save, kind, id, plus).length > 0 &&
   save.stock.shards >= forgeCost(plus)
+
+/** 手持ちでいちばん高い強化値。初期装備も含める。 */
+export const bestPlus = (save: Save, kind: GearKind): number =>
+  Math.max(
+    starterPlus(save, kind),
+    ...(kind === 'flame' ? save.stock.flames : save.stock.lanterns).map((g) => g.plus),
+  )
+
+/** 欠片を使って、なくならない初期装備の強化値を 1 上げる */
+export function train(save: Save, kind: GearKind): Save {
+  if (!canTrain(save, kind)) throw new Error('鍛えられません')
+  const plus = starterPlus(save, kind)
+  return {
+    ...save,
+    stock: { ...save.stock, shards: save.stock.shards - trainCost(plus) },
+    starter: { ...save.starter, [kind]: plus + 1 },
+  }
+}
+
+export const canTrain = (save: Save, kind: GearKind): boolean =>
+  starterPlus(save, kind) < trainLimit(save) &&
+  save.stock.shards >= trainCost(starterPlus(save, kind))
 
 export function scrapGear(save: Save, kind: GearKind, id: string, plus: number): Save {
   const stock = stockGear(save.stock, kind, id, plus, -1)
@@ -299,6 +342,16 @@ export function buy(save: Save, index: number): Save {
   }
   return gainItems(paid, [goods.item])
 }
+
+/** 欠片を払って、行商人の品ぞろえを入れ替える。余った欠片で、欲しい装備を探せるようにするためのもの。 */
+export function restock(save: Save, seed: number): Save {
+  if (!canRestock(save)) throw new Error('入れ替えられません')
+  const shards = save.stock.shards - restockCost(save)
+  return { ...save, stock: { ...save.stock, shards }, merchant: stockMerchant(save, seed) }
+}
+
+export const canRestock = (save: Save): boolean =>
+  save.merchant.length > 0 && save.stock.shards >= restockCost(save)
 
 export function itemName(item: LootItem): string {
   switch (item.type) {

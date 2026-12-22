@@ -89,6 +89,8 @@ export const saveSchema = v.object({
     tools: v.record(toolId, int),
     shards: int,
   }),
+  /** 欠片で鍛えた、初期装備の強化値。鍛える機能がなかったころのデータには入っていない。 */
+  starter: v.optional(v.object({ flame: plus, lantern: plus }), { flame: 0, lantern: 0 }),
   stages: v.record(stageId, stageRecord),
   run: v.nullable(activeRun),
   runs: v.array(runSummary),
@@ -119,6 +121,7 @@ export function newSave(now: number): Save {
     version: 1,
     createdAt: now,
     stock: { flames: [], lanterns: [], tools: {}, shards: 0 },
+    starter: { flame: 0, lantern: 0 },
     stages: {},
     run: null,
     runs: [],

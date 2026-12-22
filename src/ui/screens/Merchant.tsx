@@ -1,11 +1,13 @@
-import { buy } from '../../game/actions.ts'
+import { buy, canRestock, restock } from '../../game/actions.ts'
+import { restockCost } from '../../game/rules.ts'
 import { Button, itemDesc, itemLabel } from '../components.tsx'
 import { ItemIcon } from '../icons.tsx'
-import { store, useSave } from '../store.ts'
+import { freshSeed, store, useSave } from '../store.ts'
 import { Cost } from './Storage.tsx'
 
 export function Merchant() {
-  const { merchant, stock } = useSave()
+  const save = useSave()
+  const { merchant, stock } = save
   return (
     <div className="merchant">
       <header className="screen-head">
@@ -14,7 +16,7 @@ export function Merchant() {
           <p>
             {merchant.length === 0
               ? '「まだ荷ほどきの途中でね。一度洞へ行って、戻ってきたころには店を開いているよ」'
-              : '「品物は、あんたが洞から戻るたびに入れ替わるよ。気になるものは早めにどうぞ」'}
+              : '「洞から戻るたびに、品物は入れ替わるよ。深くまで潜った客には、いい品を出そう」'}
           </p>
         </div>
       </header>
@@ -46,6 +48,17 @@ export function Merchant() {
           )
         })}
       </ul>
+      {merchant.length > 0 && (
+        <div className="restock">
+          <Cost n={restockCost(save)} short={!canRestock(save)} />
+          <Button
+            disabled={!canRestock(save)}
+            onClick={() => store.update((s) => restock(s, freshSeed()))}
+          >
+            品ぞろえを入れ替える
+          </Button>
+        </div>
+      )}
     </div>
   )
 }

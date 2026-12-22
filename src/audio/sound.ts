@@ -126,8 +126,8 @@ export class Sound implements SimEvents {
     // 当たるたびに音階を行き来して、放っておいても旋律らしく聞こえるようにする
     this.step = Math.max(0, Math.min(11, this.step + (Math.random() < 0.5 ? -1 : 1)))
     const low = kind === B.stone || kind === B.boss ? 0.5 : 1
-    this.tone({ type: 'triangle', freq: pitch(this.step + 5) * low, gain: 0.1, decay: 0.16 })
-    this.hiss(kind === B.boss ? 260 : 900, 1.2, 0.05, 0.05)
+    this.tone({ type: 'triangle', freq: pitch(this.step + 5) * low, gain: 0.17, decay: 0.18 })
+    this.hiss(kind === B.boss ? 260 : 900, 1.2, 0.08, 0.05)
   }
 
   deflect(): void {
@@ -148,15 +148,15 @@ export class Sound implements SimEvents {
         this.tone({ freq: pitch(13 + i * 2), gain: 0.07, decay: 0.7, delay: i * 0.045 })
       }
     } else if (this.ready('crumble', 0.05)) {
-      this.hiss(520 + Math.random() * 300, 0.8, 0.14, 0.13, 180)
+      this.hiss(520 + Math.random() * 300, 0.8, 0.18, 0.13, 180)
     }
   }
 
   explode(_x: number, _y: number, radius: number, kind: number): void {
     if (!this.ready('explode', 0.1)) return
     const big = kind === B.empty ? 0.5 : 1
-    this.tone({ freq: 120, to: 32, gain: 0.5 * big, decay: 0.5 })
-    this.hiss(700, 0.5, 0.34 * big, 0.2 + radius * 0.1, 90)
+    this.tone({ freq: 120, to: 32, gain: 0.4 * big, decay: 0.5 })
+    this.hiss(700, 0.5, 0.28 * big, 0.2 + radius * 0.1, 90)
   }
 
   bolt(): void {

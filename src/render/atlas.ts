@@ -1,5 +1,5 @@
 import type { BossId } from '../core/bosses.ts'
-import { createProgram, type GL, setSampling } from './gl.ts'
+import { createProgram, type GL, type Program, setSampling } from './gl.ts'
 import { FULL_VERT } from './shaders/common.ts'
 import { BOSS_FRAG, CRACK_KIND, GROUND_FRAG, TILE_FRAG } from './shaders/tiles.ts'
 
@@ -32,6 +32,8 @@ export class Atlas {
   private readonly quad: WebGLVertexArrayObject
   private readonly fbo: WebGLFramebuffer
   private readonly bossCache = new Map<string, TexturePair>()
+  /** 層が変わるたびに使うので、コンパイルは初回だけにする */
+  private readonly programs = new Map<string, Program>()
   readonly tiles: TexturePair
 
   constructor(gl: GL, quad: WebGLVertexArrayObject) {
@@ -106,14 +108,14 @@ export class Atlas {
       slots.push(slot)
     }
     gl.drawBuffers(slots)
-    const program = createProgram(gl, FULL_VERT, frag)
+    const program = this.programs.get(frag) ?? createProgram(gl, FULL_VERT, frag)
+    this.programs.set(frag, program)
     program.use()
     setup(program.loc)
     gl.disable(gl.BLEND)
     gl.viewport(0, 0, w, h)
     gl.bindVertexArray(this.quad)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
-    program.dispose()
     for (const slot of slots) {
       gl.framebufferTexture2D(gl.FRAMEBUFFER, slot, gl.TEXTURE_2D, null, 0)
     }

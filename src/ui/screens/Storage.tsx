@@ -9,16 +9,35 @@ import {
   TOOL_IDS,
 } from '../../core/gear.ts'
 import type { LootItem } from '../../core/loot.ts'
-import { canForge, forge, gearCount, scrapGear, scrapTool } from '../../game/actions.ts'
-import { forgeCost, gearScrap, starterPlus, toolScrap } from '../../game/rules.ts'
+import {
+  bestPlus,
+  canForge,
+  canTrain,
+  forge,
+  forgeMaterials,
+  type GearKind,
+  gearCount,
+  scrapGear,
+  scrapTool,
+  train,
+} from '../../game/actions.ts'
+import {
+  forgeCost,
+  frontier,
+  gearScrap,
+  starterPlus,
+  toolScrap,
+  trainCost,
+  trainLimit,
+} from '../../game/rules.ts'
 import { Button, Dialog, itemDesc, itemLabel, ItemLine, Section } from '../components.tsx'
+import { ja } from '../format.ts'
 import { ItemIcon, ShardIcon } from '../icons.tsx'
 import { store, useSave } from '../store.ts'
 
 export function Storage() {
   const save = useSave()
   const [open, setOpen] = useState<LootItem | null>(null)
-  const plus = starterPlus(save)
   const flames = save.stock.flames.toSorted(
     (a, b) => FLAME_IDS.indexOf(a.id) - FLAME_IDS.indexOf(b.id) || b.plus - a.plus,
   )
@@ -26,25 +45,34 @@ export function Storage() {
     (a, b) => LANTERN_IDS.indexOf(a.id) - LANTERN_IDS.indexOf(b.id) || b.plus - a.plus,
   )
   const tools = TOOL_IDS.filter((t) => (save.stock.tools[t] ?? 0) > 0)
+  // 鍛えられる組は多いので、手持ちの最高に届くものだけを目立たせる
+  const worthy = (kind: GearKind, id: string, plus: number) =>
+    plus + 1 >= bestPlus(save, kind) && canForge(save, kind, id, plus)
   return (
     <div className="storage">
       <header className="screen-head">
         <div>
           <h1>倉庫</h1>
           <p>
-            同じ装備が2つあれば、光の欠片を使って鍛えられる。いらないものは分解すると欠片になる。
+            {ja`同じ強さの火どうし、ランタンどうしが2つあれば、片方を素材にして、もう片方を鍛えられる。
+                残り火と古びたランタンは、光の欠片だけで鍛えられる。`}
           </p>
         </div>
       </header>
       <Section title="火">
         <ul className="tiles">
-          <Tile item={{ type: 'flame', id: 'ember', plus }} n={Infinity} onOpen={setOpen} />
+          <Tile
+            item={{ type: 'flame', id: 'ember', plus: starterPlus(save, 'flame') }}
+            n={Infinity}
+            ready={canTrain(save, 'flame')}
+            onOpen={setOpen}
+          />
           {flames.map((f) => (
             <Tile
               key={f.id + f.plus}
               item={{ type: 'flame', id: f.id, plus: f.plus }}
               n={f.n}
-              ready={canForge(save, 'flame', f.id, f.plus)}
+              ready={worthy('flame', f.id, f.plus)}
               onOpen={setOpen}
             />
           ))}
@@ -52,13 +80,18 @@ export function Storage() {
       </Section>
       <Section title="ランタン">
         <ul className="tiles">
-          <Tile item={{ type: 'lantern', id: 'old', plus }} n={Infinity} onOpen={setOpen} />
+          <Tile
+            item={{ type: 'lantern', id: 'old', plus: starterPlus(save, 'lantern') }}
+            n={Infinity}
+            ready={canTrain(save, 'lantern')}
+            onOpen={setOpen}
+          />
           {lanterns.map((l) => (
             <Tile
               key={l.id + l.plus}
               item={{ type: 'lantern', id: l.id, plus: l.plus }}
               n={l.n}
-              ready={canForge(save, 'lantern', l.id, l.plus)}
+              ready={worthy('lantern', l.id, l.plus)}
               onOpen={setOpen}
             />
           ))}
@@ -136,43 +169,28 @@ function Detail({
         <ItemLine item={item}>{!starter && <span className="count">×{n}</span>}</ItemLine>
         <p>{itemDesc(item)}</p>
         <Stats item={item} />
-        {starter && (
-          <p className="empty">失敗してもなくならない。ステージを踏破するほど、強くなっていく。</p>
-        )}
+        {starter && <Training item={item} onMove={onMove} />}
         {!starter && (item.type === 'flame' || item.type === 'lantern') && (
-          <div className="detail-actions">
-            <div>
-              <Button
-                kind="main"
-                disabled={!canForge(save, item.type, item.id, item.plus)}
-                onClick={() => {
-                  store.update((s) => forge(s, item.type, item.id, item.plus))
-                  onMove({ ...item, plus: item.plus + 1 })
-                }}
-              >
-                +{item.plus + 1} に鍛える
-              </Button>
-              <p>
-                同じ強さのもの2つと、
-                <Cost n={forgeCost(item.plus)} short={save.stock.shards < forgeCost(item.plus)} />
-              </p>
+          <>
+            <Forging key={item.id + item.plus} item={item} onMove={onMove} />
+            <div className="detail-actions">
+              <div>
+                <Button
+                  disabled={n < 1}
+                  onClick={() => {
+                    store.update((s) => scrapGear(s, item.type, item.id, item.plus))
+                    if (n <= 1) onClose()
+                  }}
+                >
+                  1つ分解する
+                </Button>
+                <p>
+                  <Cost n={gearScrap(item.plus)} />
+                  になる
+                </p>
+              </div>
             </div>
-            <div>
-              <Button
-                disabled={n < 1}
-                onClick={() => {
-                  store.update((s) => scrapGear(s, item.type, item.id, item.plus))
-                  if (n <= 1) onClose()
-                }}
-              >
-                1つ分解する
-              </Button>
-              <p>
-                <Cost n={gearScrap(item.plus)} />
-                になる
-              </p>
-            </div>
-          </div>
+          </>
         )}
         {item.type === 'tool' && (
           <div className="detail-actions">
@@ -195,6 +213,111 @@ function Detail({
         )}
       </div>
     </Dialog>
+  )
+}
+
+/** 同じ強さの装備を素材にして鍛える */
+function Forging({
+  item,
+  onMove,
+}: {
+  item: Extract<LootItem, { type: GearKind }>
+  onMove: (item: LootItem) => void
+}) {
+  const save = useSave()
+  const [picked, setPicked] = useState<string | null>(null)
+  const noun = item.type === 'flame' ? '火' : 'ランタン'
+  const materials = forgeMaterials(save, item.type, item.id, item.plus)
+  // 同じ種類が余っているときだけ、あらかじめ選んでおく。違う種類は、うっかり失わないように自分で選んでもらう。
+  const material = materials.find((m) => m.id === (picked ?? item.id))
+  const cost = forgeCost(item.plus)
+  if (materials.length === 0) {
+    return (
+      <p className="empty">
+        +{item.plus}の{noun}がもう1つあると、素材にして鍛えられる。種類は違ってもよい。
+      </p>
+    )
+  }
+  return (
+    <>
+      <fieldset className="materials">
+        <legend>素材にする{noun}</legend>
+        {materials.map((m) => (
+          <label key={m.id}>
+            <input
+              type="radio"
+              name="material"
+              checked={m === material}
+              onChange={() => setPicked(m.id)}
+            />
+            <ItemLine item={{ ...item, id: m.id } as LootItem}>
+              <span className="count">×{m.n}</span>
+            </ItemLine>
+          </label>
+        ))}
+      </fieldset>
+      <div className="detail-actions">
+        <div>
+          <Button
+            kind="main"
+            disabled={!material || !canForge(save, item.type, item.id, item.plus)}
+            onClick={() => {
+              store.update((s) => forge(s, item.type, item.id, item.plus, material!.id))
+              onMove({ ...item, plus: item.plus + 1 })
+            }}
+          >
+            +{item.plus + 1} に鍛える
+          </Button>
+          <p>
+            {material ? '素材1つと' : '素材を選ぶ。'}
+            <Cost n={cost} short={save.stock.shards < cost} />
+          </p>
+        </div>
+      </div>
+    </>
+  )
+}
+
+/** なくならない初期装備を鍛える */
+function Training({
+  item,
+  onMove,
+}: {
+  item: Extract<LootItem, { type: GearKind }>
+  onMove: (item: LootItem) => void
+}) {
+  const save = useSave()
+  const cost = trainCost(item.plus)
+  if (item.plus >= trainLimit(save)) {
+    return (
+      <p className="empty">
+        {frontier(save).id === 'endless'
+          ? 'これ以上は鍛えられない。'
+          : 'いまはこれ以上鍛えられない。次のステージが開くと、また鍛えられる。'}
+      </p>
+    )
+  }
+  return (
+    <>
+      <p className="empty">失敗してもなくならない。ステージを踏破しても強くなる。</p>
+      <div className="detail-actions">
+        <div>
+          <Button
+            kind="main"
+            disabled={!canTrain(save, item.type)}
+            onClick={() => {
+              store.update((s) => train(s, item.type))
+              onMove({ ...item, plus: item.plus + 1 })
+            }}
+          >
+            +{item.plus + 1} に鍛える
+          </Button>
+          <p>
+            <Cost n={cost} short={save.stock.shards < cost} />
+          </p>
+        </div>
+      </div>
+    </>
   )
 }
 

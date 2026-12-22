@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { BOSSES } from '../../core/bosses.ts'
 import { TOOLS } from '../../core/gear.ts'
 import type { LootItem } from '../../core/loot.ts'
+import { TICK_RATE } from '../../core/sim.ts'
 import { STAGES } from '../../core/stages.ts'
 import type { LogEntry, RunConfig } from '../../core/types.ts'
 import { averageTicks, stageRecord } from '../../game/rules.ts'
@@ -97,7 +98,7 @@ export function Run({ run }: { run: ActiveRun }) {
                 <UiIcon name="fast" />
                 {hud.speed.toFixed(hud.speed < 10 ? 1 : 0)}倍
               </b>
-              <small>あと{duration(hud.behind)}ぶん</small>
+              <small>あと{duration(Math.max(TICK_RATE, hud.behind))}ぶん</small>
             </p>
             <Button onClick={faster}>{boost === 1 ? 'もっと速く' : `速さ×${boost}`}</Button>
             <Button onClick={() => controller.current?.skip()}>

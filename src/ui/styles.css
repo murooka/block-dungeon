@@ -85,6 +85,7 @@ h3 {
   font-weight: 700;
   line-height: 1.35;
   text-wrap: balance;
+  word-break: auto-phrase;
 }
 
 p {
@@ -1032,6 +1033,23 @@ button.slot:hover,
   }
 }
 
+/* 横向きのスマホでは高さが足りないので、出発の枠を 1 行に収める */
+@media (max-width: 899px) and (max-height: 500px) {
+  .depart {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding-block: 8px;
+  }
+
+  .forecast {
+    font-size: 0.8125rem;
+  }
+
+  .depart-btn {
+    min-height: 44px;
+  }
+}
+
 .options {
   display: grid;
   gap: 8px;
@@ -1802,6 +1820,49 @@ button.slot:hover,
   }
 }
 
+.materials {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    padding: 0 0 4px;
+    color: var(--dim);
+    font-size: 0.875rem;
+  }
+
+  label {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    background: var(--stone-2);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  label:has(:checked) {
+    border-color: var(--flame-deep);
+  }
+
+  label:has(:focus-visible) {
+    outline: 2px solid var(--flame);
+    outline-offset: 2px;
+  }
+
+  input {
+    accent-color: var(--flame);
+  }
+
+  .icon {
+    width: 32px;
+  }
+}
+
 .detail-actions {
   display: grid;
   gap: 10px;
@@ -1867,6 +1928,15 @@ button.slot:hover,
   align-items: center;
   justify-content: flex-end;
   gap: 16px;
+}
+
+.restock {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 16px;
+  padding-inline: 16px;
 }
 
 @media (min-width: 720px) {
@@ -2167,6 +2237,16 @@ button.slot:hover,
 }
 
 /* ---------------------------------------------------------------- 開発メニュー */
+
+.away {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  min-height: 100dvh;
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
 
 .dev {
   position: fixed;

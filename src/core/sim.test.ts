@@ -2,10 +2,11 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { B, BLOCKS } from './blocks.ts'
 import { FLAME_IDS, LANTERN_IDS, TOOL_IDS } from './gear.ts'
+import { lootPlus } from './loot.ts'
 import { mixSeed, Rng } from './rng.ts'
-import { runToEnd, Sim } from './sim.ts'
-import { buildFloor, STAGE_LIST } from './stages.ts'
-import type { RunConfig } from './types.ts'
+import { runToEnd, Sim, TICK_RATE } from './sim.ts'
+import { buildFloor, depthOf, STAGE_LIST } from './stages.ts'
+import { NO_EVENTS, type RunConfig, type SimEvents } from './types.ts'
 
 function config(over: Partial<RunConfig> = {}): RunConfig {
   return {
@@ -133,6 +134,70 @@ describe('地形', () => {
   })
 })
 
+describe('層の深さ', () => {
+  it('最初の層が 0、最後の層が 1 で、果てなき縦穴だけは 1 を超える', () => {
+    for (const s of STAGE_LIST) {
+      expect(depthOf(s, 1)).toBe(0)
+      if (s.id === 'endless') expect(depthOf(s, s.floors)).toBeGreaterThan(1)
+      else if (s.floors <= 12) expect(depthOf(s, s.floors)).toBe(1)
+    }
+  })
+
+  it('深い層ほど強い装備が見つかり、最後の層では目安の強さに届く', () => {
+    const rng = new Rng(3)
+    const range = (floor: number) => {
+      const list = Array.from({ length: 200 }, () => lootPlus(steel, floor, rng))
+      return [Math.min(...list), Math.max(...list)]
+    }
+    const steel = STAGE_LIST.find((s) => s.id === 'swamp')!
+    expect(range(1)).toEqual([steel.power - 3, steel.power - 3])
+    expect(range(steel.floors)).toEqual([steel.power, steel.power])
+    for (let f = 2; f <= steel.floors; f++) {
+      expect(range(f)[0]).toBeGreaterThanOrEqual(range(f - 1)[0]!)
+    }
+  })
+
+  it('深い層ほど、同じ時間で失う灯りが多い', () => {
+    const cfg = config({ target: 6, flame: { id: 'hammer', plus: 12 } })
+    const { history } = runToEnd({ ...cfg, lantern: { id: 'old', plus: 12 } })
+    const pace = history.map((f) => f.lost.time / f.ticks)
+    expect(pace).toHaveLength(6)
+    expect(pace).toEqual(pace.toSorted((a, b) => a - b))
+  })
+
+  it('目標の層を突破すると、深さに見合った装備が最後に 1 つ見つかる', () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const strong = {
+        flame: { id: 'hammer', plus: 12 },
+        lantern: { id: 'old', plus: 12 },
+      } as const
+      const sim = runToEnd(config({ stage: 'steel', target: 4, seed, ...strong }))
+      expect(sim.outcome).toBe('success')
+      const last = sim.loot.at(-1)!
+      expect(last.type === 'flame' || last.type === 'lantern').toBe(true)
+      expect(sim.log.at(-2)).toMatchObject({ k: 'loot', item: last })
+    }
+  })
+})
+
+describe('封印の迷宮', () => {
+  it('運が悪くても、封印石を探して長く迷うことはない', () => {
+    // 掘る時間がほとんどかからない強い装備で、迷う時間だけを見る
+    for (const flame of ['ember', 'seeker'] as const) {
+      for (let seed = 1; seed <= 4; seed++) {
+        const gear = { flame: { id: flame, plus: 24 }, lantern: { id: 'old', plus: 24 } } as const
+        const sim = new Sim(config({ stage: 'maze', target: 9, seed, ...gear }))
+        const limit = 20 * 60 * TICK_RATE
+        while (!sim.outcome && sim.floorTick < limit) {
+          sim.light = sim.stats.capacity
+          sim.step()
+        }
+        expect(sim.outcome, `${flame} シード${seed} ${sim.floor}層`).toBe('success')
+      }
+    }
+  })
+})
+
 describe('装備と道具', () => {
   const lossOf = (cfg: RunConfig, cause: 'thorn' | 'poison' | 'time') => {
     let total = 0
@@ -157,9 +222,32 @@ describe('装備と道具', () => {
     expect(lossOf({ ...thorn, tools: ['glove'] }, 'thorn')).toBeCloseTo(plain / 2)
   })
 
-  it('解毒の香は、毒を完全に防ぐ', () => {
-    expect(lossOf(swamp, 'poison')).toBeGreaterThan(0)
-    expect(lossOf({ ...swamp, tools: ['incense'] }, 'poison')).toBe(0)
+  it('銀のランタンと解毒の香は、毒で失う灯りを減らす', () => {
+    const plain = lossOf(swamp, 'poison')
+    expect(plain).toBeGreaterThan(0)
+    expect(lossOf({ ...swamp, lantern: { id: 'silver', plus: 0 } }, 'poison')).toBeLessThan(
+      plain / 4,
+    )
+    expect(lossOf({ ...swamp, tools: ['incense'] }, 'poison')).toBeCloseTo(plain * 0.3)
+  })
+
+  it('貫きの火は、当たったブロックの後ろにも同時にダメージを与える', () => {
+    /** 火が 1 つのあいだに、同じ瞬間に 2 つ以上のブロックへ当たった回数 */
+    const doubles = (flame: 'ember' | 'lance') => {
+      const sim = new Sim(config({ flame: { id: flame, plus: 0 } }))
+      let hits = 0
+      const events: SimEvents = { ...NO_EVENTS, hit: () => void hits++ }
+      sim.events = events
+      let count = 0
+      for (let n = 0; n < 60 * 60 && !sim.outcome; n++) {
+        hits = 0
+        sim.step()
+        if (sim.balls === 1 && hits >= 3) count++
+      }
+      return count
+    }
+    expect(doubles('ember')).toBe(0)
+    expect(doubles('lance')).toBeGreaterThan(0)
   })
 
   it('油瓶は、灯りが減ったときに 1 度だけ使われる', () => {

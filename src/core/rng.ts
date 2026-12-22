@@ -82,5 +82,6 @@ export class Rng {
 export function powInt(base: number, n: number): number {
   let r = 1
   for (let i = 0; i < n; i++) r *= base
+  for (let i = 0; i > n; i--) r /= base
   return r
 }

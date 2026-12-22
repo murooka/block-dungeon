@@ -140,7 +140,7 @@ export function ItemLine({
   children?: ReactNode
 }) {
   const { name, plus } = itemLabel(item)
-  const n = item.type === 'shard' ? item.n : count
+  const amount = item.type === 'shard' ? item.n : count === 1 ? undefined : count
   return (
     <span className="item-line">
       <ItemIcon item={item} />
@@ -148,7 +148,7 @@ export function ItemLine({
         {name}
         {plus !== null && <b className="plus">+{plus}</b>}
       </span>
-      {n !== undefined && n !== 1 && <span className="count">×{n}</span>}
+      {amount !== undefined && <span className="count">×{amount}</span>}
       {children}
     </span>
   )

@@ -92,7 +92,7 @@ const defs: BlockDef[] = [
     name: '蔦',
     desc: '隣に蔦が残っていると、壊しても2回まで生えてくる。よく燃える。',
     hp: [9, 15],
-    burn: 1.5,
+    burn: 1.1,
   },
   {
     ...base,
@@ -167,8 +167,8 @@ const defs: BlockDef[] = [
     ...base,
     id: B.seal,
     name: '封印石',
-    desc: 'すべて壊すと、下の層への扉が開く。',
-    hp: [60, 60],
+    desc: 'すべて壊すと、下の層への扉が開く。長く壊せないでいると、火を強く呼び寄せる。',
+    hp: [140, 140],
     counted: false,
   },
   {

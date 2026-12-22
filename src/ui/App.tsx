@@ -6,6 +6,7 @@ import { refund } from '../game/actions.ts'
 import { endTickOf } from '../game/playback.ts'
 import type { ActiveRun } from '../game/save.ts'
 import { bakeIconSheet } from '../render/icons.ts'
+import { Button } from './components.tsx'
 import { DevMenu } from './DevMenu.tsx'
 import { ShardIcon, UiIcon, type UiIconName } from './icons.tsx'
 import { go, type Route, useRoute } from './route.ts'
@@ -17,13 +18,14 @@ import { Result } from './screens/Result.tsx'
 import { Run } from './screens/Run.tsx'
 import { Storage } from './screens/Storage.tsx'
 import { Welcome } from './screens/Welcome.tsx'
-import { store, useResult, useSave } from './store.ts'
+import { store, useAway, useResult, useSave } from './store.ts'
 
 const dev = new URLSearchParams(location.search).has('dev')
 
 export function App() {
   const save = useSave()
   const result = useResult()
+  const away = useAway()
   const route = useRoute()
   const [refunded, setRefunded] = useState(false)
   const runDone = useRunDone(save.run)
@@ -48,6 +50,7 @@ export function App() {
     }
   }, [])
 
+  if (away) return <Away />
   if (!save.welcomed) return <Welcome />
 
   const showRun = route.name === 'run' && save.run && save.run.rules === RULES_VERSION
@@ -86,6 +89,19 @@ export function App() {
       </main>
       {dev && <DevMenu />}
     </div>
+  )
+}
+
+/** 別のタブで遊び始めたときの画面 */
+function Away() {
+  return (
+    <main className="away">
+      <h1>別のタブで遊んでいます</h1>
+      <p>記録が食い違わないように、あとから開いたタブだけで遊べます。</p>
+      <Button kind="main" onClick={() => location.reload()}>
+        このタブで遊ぶ
+      </Button>
+    </main>
   )
 }
 

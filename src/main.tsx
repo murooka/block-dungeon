@@ -5,6 +5,8 @@ import { App } from './ui/App.tsx'
 import { go } from './ui/route.ts'
 import { store } from './ui/store.ts'
 
+store.claim()
+
 // 挑戦の途中なら、留守のあいだの様子をすぐに見せる
 if (store.get().run) go({ name: 'run' }, true)
 
