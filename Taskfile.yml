@@ -43,3 +43,15 @@ tasks:
       - pnpm typecheck
       - pnpm test
       - pnpm build
+
+  balance:bot:
+    desc: 最初から最後まで自動で遊び、ステージごとの挑戦回数と時間を測る
+    cmds: ['node scripts/bot.ts {{.CLI_ARGS}}']
+
+  balance:tune:
+    desc: 所要時間と難しさが目標に合うように、ステージの調整値を求める
+    cmds: ['node scripts/tune.ts {{.CLI_ARGS}}']
+
+  balance:builds:
+    desc: 装備の組み合わせごとに、突破に必要な強さを比べる
+    cmds: ['node scripts/builds.ts {{.CLI_ARGS}}']
