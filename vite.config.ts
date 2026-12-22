@@ -16,6 +16,10 @@ export default defineConfig({
   // どの階層に置いても動くように、相対パスで読み込む
   base: './',
   plugins: [woff2Only, react()],
-  build: { target: 'es2023' },
+  build: {
+    target: 'es2023',
+    // 配布物に含まれるライブラリとフォントの、ライセンスの一覧
+    license: { fileName: 'licenses.txt' },
+  },
   test: { include: ['src/**/*.test.ts'] },
 })
