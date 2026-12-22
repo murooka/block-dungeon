@@ -39,18 +39,26 @@ window.addEventListener('popstate', () => {
   for (const l of listeners) l()
 })
 
+function setRoute(route: Route, replace: boolean): void {
+  history[replace ? 'replaceState' : 'pushState'](null, '', toHash(route))
+  current = route
+}
+
+/** 最初に開く画面を決める。まだ何も描いていないので、切り替えの演出は付けない。 */
+export const startAt = (route: Route): void => setRoute(route, true)
+
 export function go(route: Route, replace = false): void {
   const apply = () => {
-    history[replace ? 'replaceState' : 'pushState'](null, '', toHash(route))
-    current = route
+    setRoute(route, replace)
     flushSync(() => {
       for (const l of listeners) l()
     })
     scrollTo(0, 0)
   }
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (!still && 'startViewTransition' in document) document.startViewTransition(apply)
-  else apply()
+  if (still || !('startViewTransition' in document)) return apply()
+  // ウィンドウの大きさが変わったときなどに、演出だけが中断されることがある。画面は切り替わるので問題ない。
+  document.startViewTransition(apply).ready.catch(() => {})
 }
 
 export const useRoute = (): Route =>
