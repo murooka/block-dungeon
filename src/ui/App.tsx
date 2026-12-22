@@ -33,7 +33,7 @@ export function App() {
 
   // 別のタブを見ていても、終わったことに気づけるようにする
   useEffect(() => {
-    document.title = runDone ? '挑戦が終わった | ゆけ！ともしび' : 'ゆけ！ともしび'
+    document.title = `${runDone ? '挑戦が終わった | ' : ''}灯のゆくえ`
   }, [runDone])
 
   useEffect(() => {
@@ -122,7 +122,7 @@ function Header({ route, shards }: { route: Route; shards: number }) {
   return (
     <header className="topbar">
       <p className="logo">
-        ゆけ！<span>ともしび</span>
+        <span>灯</span>のゆくえ
       </p>
       <nav aria-label="拠点">
         {NAV.map(([to, name, icon]) => (

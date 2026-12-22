@@ -2181,16 +2181,31 @@ button.slot:hover,
 
   h1 {
     margin-bottom: 12px;
-    font-size: clamp(3rem, 2rem + 8vw, 5.5rem);
+    padding-top: 0.32em;
+    /* スマートフォンでは、題名の5文字を画面の幅いっぱいに並べる */
+    font-size: min(5.5rem, (100vw - 2 * var(--gutter)) / 5);
     line-height: 1.15;
+    white-space: nowrap;
   }
 
   h1 span {
-    display: block;
+    position: relative;
+    display: inline-block;
     color: var(--flame);
     text-shadow:
       0 0 32px #ff9a3d,
       0 0 100px #ff7a1a;
+
+    /* ruby 要素は、ふりがなの位置がブラウザによって違う。Safari では position を指定しても動かない。 */
+    &::before {
+      position: absolute;
+      inset: auto 0 100%;
+      content: attr(data-yomi);
+      content: attr(data-yomi) / '';
+      font-size: 0.24em;
+      line-height: 1;
+      text-align: center;
+    }
   }
 
   .btn {

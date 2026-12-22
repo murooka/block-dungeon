@@ -93,7 +93,7 @@ export function Welcome() {
       <div className="welcome-body">
         <p className="welcome-kind">放置型ブロック崩しダンジョン</p>
         <h1>
-          ゆけ！<span>ともしび</span>
+          <span data-yomi="ひ">灯</span>のゆくえ
         </h1>
         <p>
           火を放てば、あとは見守るだけ。

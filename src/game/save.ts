@@ -142,6 +142,7 @@ export function parseSave(text: string): Save | null {
   }
 }
 
+// tomoshibi は、以前の題名「ゆけ！ともしび」から付けた名前。変えると、今までのセーブデータを読めなくなる。
 const KEY = 'tomoshibi.save'
 const BACKUP = 'tomoshibi.backup'
 const BROKEN = 'tomoshibi.broken'

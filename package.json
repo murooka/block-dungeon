@@ -2,7 +2,7 @@
   "name": "block-dungeon-3",
   "version": "0.1.0",
   "private": true,
-  "description": "放置型ブロック崩しダンジョン「ゆけ！ともしび」",
+  "description": "放置型ブロック崩しダンジョン「灯のゆくえ」",
   "type": "module",
   "packageManager": "pnpm@12.4.2",
   "scripts": {
