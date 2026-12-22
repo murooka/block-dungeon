@@ -1,10 +1,11 @@
+import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { B, BLOCKS } from './blocks.ts'
 import { FLAME_IDS, LANTERN_IDS, TOOL_IDS } from './gear.ts'
 import { lootPlus } from './loot.ts'
 import { mixSeed, Rng } from './rng.ts'
-import { runToEnd, Sim, TICK_RATE } from './sim.ts'
+import { RULES_VERSION, runToEnd, Sim, TICK_RATE } from './sim.ts'
 import { buildFloor, depthOf, STAGE_LIST, STAGES } from './stages.ts'
 import { NO_EVENTS, type RunConfig, type SimEvents } from './types.ts'
 
@@ -47,6 +48,27 @@ describe('同じ条件からは同じ結果になる', () => {
       seed: 42,
     })
     expect(digest(runToEnd(cfg))).toBe(digest(runToEnd(cfg)))
+  })
+
+  it('結果が変わる修正をしたら、RULES_VERSION も増やしている', () => {
+    // 火、ランタン、道具を変えながら、全ステージを最後の層まで進めた結果のハッシュ。
+    // 一致しなければ、進行中の挑戦の展開が変わる修正が入っている。意図した修正なら、
+    // RULES_VERSION を 1 つ増やしてから、下の値を更新する。
+    const hash = createHash('sha256')
+    for (const [i, s] of STAGE_LIST.entries()) {
+      const plus = s.power + 2
+      const cfg = config({
+        stage: s.id,
+        target: Math.min(s.floors, 18),
+        flame: { id: FLAME_IDS[i % FLAME_IDS.length]!, plus },
+        lantern: { id: LANTERN_IDS[i % LANTERN_IDS.length]!, plus },
+        tools: [i, i + 4, i + 8].map((n) => TOOL_IDS[n % TOOL_IDS.length]!),
+        seed: 100 + i,
+      })
+      hash.update(digest(runToEnd(cfg)))
+    }
+    const result = hash.digest('hex').slice(0, 16)
+    expect({ rules: RULES_VERSION, result }).toEqual({ rules: 1, result: '3bf418cec9af0359' })
   })
 
   it('描画用の通知を受け取っても、計算の結果は変わらない', () => {
