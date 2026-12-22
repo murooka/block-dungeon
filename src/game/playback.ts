@@ -1,4 +1,4 @@
-import { Sim, TICK_RATE } from '../core/sim.ts'
+import { runToEnd, Sim, TICK_RATE } from '../core/sim.ts'
 import type { ActiveRun } from './save.ts'
 
 /** これより遅れていたら、早送りで追いかける(tick) */
@@ -26,6 +26,18 @@ export function healClock(run: ActiveRun, now: number): ActiveRun {
   return { ...run, startedAt: now - (run.seenTick / TICK_RATE) * 1000 }
 }
 
+const ends = new Map<number, number>()
+
+/** 挑戦が終わる tick。最後まで計算して求め、同じ挑戦では使い回す。 */
+export function endTickOf(run: ActiveRun): number {
+  const known = ends.get(run.cfg.seed)
+  if (known !== undefined) return known
+  const sim = runToEnd(run.cfg)
+  ends.clear()
+  ends.set(run.cfg.seed, sim.tick)
+  return sim.tick
+}
+
 /**
  * 挑戦の表示を進める。
  *
@@ -35,7 +47,6 @@ export function healClock(run: ActiveRun, now: number): ActiveRun {
 export class Playback {
   readonly sim: Sim
   readonly run: ActiveRun
-  /** 挑戦が終わる tick。先に最後まで計算して求める。 */
   readonly endTick: number
   /** 表示している時点。端数は、次の tick までの割合を表す。 */
   tick: number
@@ -49,9 +60,7 @@ export class Playback {
 
   constructor(run: ActiveRun) {
     this.run = run
-    const whole = new Sim(run.cfg)
-    while (!whole.outcome) whole.step()
-    this.endTick = whole.tick
+    this.endTick = endTickOf(run)
     this.sim = new Sim(run.cfg)
     while (this.sim.tick < run.seenTick && !this.sim.outcome) this.sim.step()
     this.tick = this.sim.tick

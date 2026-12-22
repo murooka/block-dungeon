@@ -92,7 +92,7 @@ export class Renderer {
       stencil: false,
       powerPreference: 'high-performance',
     })
-    if (!gl) throw new Error('このブラウザーでは WebGL2 を使えません')
+    if (!gl) throw new Error('このブラウザでは WebGL2 を使えません')
     this.gl = gl
     this.format = pickFormat(gl)
     const quadBuffer = gl.createBuffer()!
@@ -126,7 +126,6 @@ export class Renderer {
   attach(sim: Sim): void {
     this.sim = sim
     this.flame = FLAMES[sim.cfg.flame.id].color
-    sim.events = this.fx
     this.floor = 0
     this.fade = 0
     this.level = sim.lightRatio

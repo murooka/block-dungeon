@@ -93,7 +93,7 @@ export function planProblem(save: Save, plan: Plan): string | null {
   if (!isOpen(save, plan.stage)) return 'まだ挑めないステージです'
   if (plan.target < 1 || plan.target > stage.floors) return '目標の層が範囲の外です'
   if (plan.tools.length > toolSlots(save)) return '道具が多すぎます'
-  if (new Set(plan.tools).size !== plan.tools.length) return '同じ道具は 1 つしか持てません'
+  if (new Set(plan.tools).size !== plan.tools.length) return '同じ道具は1つしか持てません'
   if (plan.tools.some((t) => (save.stock.tools[t] ?? 0) < 1)) return '持っていない道具があります'
   for (const kind of ['flame', 'lantern'] as const) {
     const gear: Gear<string> = plan[kind]

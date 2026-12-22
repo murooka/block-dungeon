@@ -103,3 +103,16 @@ export const NO_EVENTS: SimEvents = {
   bossDown: nop,
   end: nop,
 }
+
+/** 1 つの出来事を、複数の受け手へ配る */
+export function fanOut(...targets: SimEvents[]): SimEvents {
+  const names = Object.keys(NO_EVENTS) as (keyof SimEvents)[]
+  return Object.fromEntries(
+    names.map((name) => [
+      name,
+      (...args: unknown[]) => {
+        for (const t of targets) (t[name] as (...a: unknown[]) => void)(...args)
+      },
+    ]),
+  ) as unknown as SimEvents
+}

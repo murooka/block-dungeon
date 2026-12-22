@@ -16,6 +16,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource/kaisei-decol": "^5.3.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "valibot": "^1.6.0"
