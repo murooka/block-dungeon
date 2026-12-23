@@ -335,6 +335,27 @@ describe('装備と道具', () => {
     expect(sim.light).toBeGreaterThan(0)
   })
 
+  it.for([
+    { goal: 'ブロックを壊す', stage: 'abyss' },
+    { goal: '封印石を壊す', stage: 'maze' },
+    { goal: '番人を倒す', stage: 'guardians' },
+  ] as const)('灯りが尽きても、突破までの進み具合は尽きた時点のまま残る: $goal', ({ stage }) => {
+    // Arrange
+    const sim = new Sim(config({ stage, tools: ['wind'], seed: 3 }))
+    let last = 0
+
+    // Act
+    while (!sim.outcome) {
+      last = sim.progress
+      sim.step()
+    }
+
+    // Assert
+    expect(sim.outcome).toBe('fail')
+    expect(last).toBeLessThan(1)
+    expect(sim.progress).toBeCloseTo(last, 1)
+  })
+
   it('途中であきらめると、挑んでいた層までの記録が残る', () => {
     const sim = new Sim(config())
     for (let n = 0; n < 600; n++) sim.step()

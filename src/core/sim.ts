@@ -246,9 +246,9 @@ export class Sim {
     return Math.max(0, this.light / this.stats.capacity)
   }
 
-  /** この層の突破までの進み具合。0〜1 */
+  /** この層の突破までの進み具合。0〜1。挑戦が終わったあとは、終わった時点の値を返す。 */
   get progress(): number {
-    if (this.phase !== 'dig') return 1
+    if (this.isCleared()) return 1
     if (this.bosses.length > 0) {
       let hp = 0
       let max = 0
