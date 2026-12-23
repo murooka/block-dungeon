@@ -80,7 +80,7 @@ export function Run({ run }: { run: ActiveRun }) {
         <Progress hud={hud} />
       </div>
       <div className="run-board" ref={frame}>
-        <canvas ref={canvas} role="img" aria-label={`${stage.name} ${hud?.floor ?? 1}層目の盤面`} />
+        <canvas ref={canvas} role="img" aria-label={`${stage.name} ${hud?.floor ?? 1}層の盤面`} />
         {hud && <Banner hud={hud} cfg={run.cfg} since={opened.current} />}
         {hud && <LootFeed loot={hud.loot} />}
         {broken && (
@@ -100,7 +100,7 @@ export function Run({ run }: { run: ActiveRun }) {
               </b>
               <small>あと{duration(Math.max(TICK_RATE, hud.behind))}ぶん</small>
             </p>
-            <Button onClick={faster}>{boost === 1 ? 'もっと速く' : `速さ×${boost}`}</Button>
+            <Button onClick={faster}>{boost === 1 ? 'もっと速く' : `早送り×${boost}`}</Button>
             <Button onClick={() => controller.current?.skip()}>
               <UiIcon name="skip" />
               いまへ飛ぶ
@@ -119,7 +119,7 @@ export function Run({ run }: { run: ActiveRun }) {
         )}
       </div>
       <aside className="run-side">
-        <div className="run-gear" aria-label="持っているもの">
+        <div className="run-gear" aria-label="持っていったもの">
           <ItemLine item={{ type: 'flame', ...run.cfg.flame }} />
           <ItemLine item={{ type: 'lantern', ...run.cfg.lantern }} />
           {run.cfg.tools.map((id) => (
@@ -137,7 +137,7 @@ export function Run({ run }: { run: ActiveRun }) {
           )}
         </section>
         <section className="run-log">
-          <h2>冒険の記録</h2>
+          <h2>これまでの出来事</h2>
           <ol>
             {hud?.log.toReversed().map((e, i) => (
               <li key={hud.log.length - i} data-kind={e.k}>
@@ -161,7 +161,7 @@ export function Run({ run }: { run: ActiveRun }) {
       {asking && (
         <Dialog title="リタイアしますか" onClose={() => setAsking(false)}>
           <p>
-            灯りが尽きたときと同じように、持ってきたものも、拾ったものもすべて失います。調査した内容は残ります。
+            灯りが尽きたときと同じように、持っていったものも、拾ったものもすべて失います。層ごとの記録は残ります。
           </p>
           <div className="dialog-actions">
             <Button data-focus onClick={() => setAsking(false)}>
@@ -267,15 +267,15 @@ function LootFeed({ loot }: { loot: readonly LootItem[] }) {
 
 /** 目標まで無事に進んだ場合にかかる時間を、過去の記録と今回の速さから見積もる */
 function Eta({ cfg, hud, floors }: { cfg: RunConfig; hud: Hud; floors: readonly FloorRecord[] }) {
-  if (hud.done) return <p className="eta">挑戦は終わった。</p>
+  if (hud.done) return <p className="eta">挑戦が終わった。</p>
   const pace = hud.floor > 1 ? hud.elapsed / (hud.floor - 1 + hud.progress) : null
   let ticks = 0
   for (let f = hud.floor; f <= cfg.target; f++) {
     const t = averageTicks(floors[f - 1]) ?? pace
-    if (t === null) return <p className="eta">目標までにかかる時間は、まだ分からない。</p>
+    if (t === null) return <p className="eta">目標の層までにかかる時間は、まだ分からない。</p>
     ticks += f === hud.floor ? t * (1 - hud.progress) : t
   }
-  return <p className="eta">灯りがもてば、あと{duration(ticks)}ほどで目標の層を突破できる。</p>
+  return <p className="eta">灯りがもてば、あと約{duration(ticks)}で目標の層を突破できる。</p>
 }
 
 export function logText(e: LogEntry): string {
@@ -288,20 +288,20 @@ export function logText(e: LogEntry): string {
       const { name, plus } = itemLabel(e.item)
       return e.item.type === 'shard'
         ? `${name}を${e.item.n}個拾った`
-        : `${name}${plus === null ? '' : `+${plus}`}を見つけた`
+        : `${name}${plus === null ? '' : `+${plus}`}を拾った`
     }
     case 'tool':
       return `${TOOLS[e.id].name}を使った`
     case 'boss':
       return `${BOSSES[e.id].name}が立ちはだかった`
     case 'bossDown':
-      return `${BOSSES[e.id].name}を砕いた`
+      return `${BOSSES[e.id].name}を倒した`
     case 'danger':
-      return '灯りが消えかけている'
+      return '灯りが尽きかけている'
     case 'end':
       if (e.outcome === 'success') return '目標の層を突破し、生還した'
-      if (e.outcome === 'escape') return '帰還の羽で、拠点へ戻った'
-      if (e.outcome === 'retire') return '引き返した'
+      if (e.outcome === 'escape') return '帰還の羽で脱出した'
+      if (e.outcome === 'retire') return 'リタイアした'
       return `灯りが尽きた(主な原因は${CAUSE_NAME[e.cause ?? 'time']})`
   }
 }

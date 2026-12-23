@@ -82,8 +82,8 @@ export function Prepare({ id }: { id: StageId }) {
       {save.totals.runs === 0 && (
         <p className="notice">
           {ja`はじめての挑戦は、浅い層を目標にするのがおすすめ。出発したら操作はいらない。
-              火がひとりでに跳ね回り、ブロックを崩していく。
-              目標の層を突破すれば、拾ったものを持って帰れる。その前に灯りが尽きると、すべて失う。`}
+              火がひとりでに跳ね回り、ブロックを壊していく。
+              目標の層を突破すれば、拾ったものを持ち帰れる。その前に灯りが尽きると、すべて失う。`}
         </p>
       )}
       <div className="prepare-grid">
@@ -93,7 +93,7 @@ export function Prepare({ id }: { id: StageId }) {
           onPick={(target) => setPlan({ ...plan, target })}
         />
         <div className="prepare-side">
-          <Section title="持っていくもの" note="目安は、最後の層に挑むときにほしい強さ。">
+          <Section title="持っていくもの" note="目安は、最後の層に挑むときにほしい強化値。">
             <div className="slots">
               <Slot
                 label="火"
@@ -150,7 +150,7 @@ function FloorPicker({
   return (
     <Section
       title="どこまで進むか"
-      note="目標の層を突破すると、拾ったものを持って帰れる。目標の層では、深さに見合った装備が必ず1つ見つかる。"
+      note="目標の層を突破すると、拾ったものを持ち帰れる。目標の層では、深さに見合った装備が必ず1つ見つかる。"
     >
       <div className="floors" role="radiogroup" aria-label="目標の層">
         {Array.from({ length: shown }, (_, i) => i + 1).map((n) => (
@@ -259,7 +259,7 @@ function ToolSlots({
   return (
     <div className="slot tool-slots">
       <span className="slot-label">
-        道具<small>{slots}つまで。1回で使い切り</small>
+        道具<small>{slots}つまで。1回の挑戦で使い切る</small>
       </span>
       <div>
         {Array.from({ length: slots }, (_, i) => {
@@ -404,7 +404,7 @@ function Picker({
       )}
       {current && (
         <Button kind="quiet" onClick={() => put(null)}>
-          何も持たない
+          何も持っていかない
         </Button>
       )}
     </Dialog>
@@ -433,7 +433,7 @@ function Option({
         onClick={onClick}
       >
         <ItemLine item={item}>
-          <span className="count">{n === Infinity ? 'なくならない' : `残り${n}`}</span>
+          <span className="count">{n === Infinity ? 'なくならない' : `×${n}`}</span>
         </ItemLine>
         <span className="option-desc">{itemDesc(item)}</span>
         {stats && <span className="option-stats">{stats}</span>}

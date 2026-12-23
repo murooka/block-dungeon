@@ -15,8 +15,8 @@ export function Merchant() {
           <h1>行商人</h1>
           <p>
             {merchant.length === 0
-              ? '「まだ荷ほどきの途中でね。一度洞へ行って、戻ってきたころには店を開いているよ」'
-              : '「洞から戻るたびに、品物は入れ替わるよ。深くまで潜った客には、いい品を出そう」'}
+              ? '「まだ荷ほどきの途中でね。あんたが洞から戻るころには、店を開けておくよ」'
+              : '「洞から戻るたびに、品ぞろえは入れ替わるよ。深くまで進んだ客には、いい品を出そう」'}
           </p>
         </div>
       </header>
@@ -41,7 +41,7 @@ export function Merchant() {
                   disabled={g.sold || short}
                   onClick={() => store.update((s) => buy(s, i))}
                 >
-                  {g.sold ? '売り切れ' : short ? '欠片が足りない' : '買う'}
+                  {g.sold ? '売り切れ' : short ? '光の欠片が足りない' : '買う'}
                 </Button>
               </div>
             </li>

@@ -73,7 +73,7 @@ export function App() {
         )}
         {refunded && (
           <p className="notice">
-            ゲームが更新されたので、途中だった挑戦を取り消し、持っていったものをすべて倉庫へ戻しました。
+            ゲームが更新されたので、進行中の挑戦を取り消し、持っていったものをすべて倉庫へ戻しました。
           </p>
         )}
         {route.name === 'run' && result ? (
@@ -102,7 +102,7 @@ function Away() {
   return (
     <main className="away">
       <h1>別のタブで遊んでいます</h1>
-      <p>記録が食い違わないように、あとから開いたタブだけで遊べます。</p>
+      <p>進み具合が食い違わないように、あとから開いたタブだけで遊べます。</p>
       <Button kind="main" onClick={() => location.reload()}>
         このタブで遊ぶ
       </Button>
@@ -172,8 +172,8 @@ function useRunDone(run: ActiveRun | null): boolean {
 
 function announce(run: ActiveRun): void {
   try {
-    const n = new Notification('挑戦が終わりました', {
-      body: `${STAGES[run.cfg.stage].name}の様子を見に行きましょう。`,
+    const n = new Notification('挑戦が終わった', {
+      body: `${STAGES[run.cfg.stage].name}の結果を見届けよう。`,
       tag: 'tomoshibi-run',
     })
     n.addEventListener('click', () => {

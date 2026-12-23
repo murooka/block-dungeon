@@ -33,7 +33,7 @@ import {
   UP_FRAG,
 } from './shaders/scene.ts'
 
-/** 盤面の外側に見せる岩盤の幅(マス) */
+/** 盤面の外側に見せる壁の幅(マス) */
 export const MARGIN = 0.6
 const LIGHT_PX = 8
 const MAX_PIXELS = 2_200_000

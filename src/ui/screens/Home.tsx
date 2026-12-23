@@ -24,7 +24,7 @@ export function Home({ runDone }: { runDone: boolean }) {
             <StageBand key={s.id} stage={s} current={s.id === last.id} />
           ))}
         </ol>
-        {last.no < 9 && <p>穴は、まだ下へ続いている。</p>}
+        {last.no < 9 && <p>洞は、まだ下へ続いている。</p>}
       </div>
     </div>
   )
@@ -37,8 +37,7 @@ function RunCard({ run, done }: { run: ActiveRun; done: boolean }) {
       <div>
         <h2>{done ? '挑戦が終わった' : '挑戦中'}</h2>
         <p>
-          {stage.name}の{run.cfg.target}層を目指して、出発から
-          {duration(realTick(run, Date.now()))}
+          {stage.name} 目標{run.cfg.target}層 / 出発から{duration(realTick(run, Date.now()))}
         </p>
       </div>
       <Button kind="main" onClick={() => go({ name: 'run' })}>
@@ -63,7 +62,7 @@ function StageBand({ stage, current }: { stage: StageDef; current: boolean }) {
               <UiIcon name="lock" />
               まだ見えない
             </h3>
-            <p>上のステージをいちばん奥まで突破すると、道が開く。</p>
+            <p>上のステージの最後の層を突破すると、道が開く。</p>
           </div>
         </div>
       </li>

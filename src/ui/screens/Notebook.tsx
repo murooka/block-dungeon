@@ -16,7 +16,7 @@ import {
   itemLabel,
   Section,
 } from '../components.tsx'
-import { dateTime, duration, ja, OUTCOME_NAME } from '../format.ts'
+import { dateTime, duration, ja, outcomeName } from '../format.ts'
 import { ItemIcon } from '../icons.tsx'
 import { go, type NotebookPage } from '../route.ts'
 import { store, useSave } from '../store.ts'
@@ -64,48 +64,49 @@ function Guide() {
     <div className="guide">
       <Section title="出発したら、あとは待つだけ">
         <p>
-          {ja`目標の層と装備を決めて出発すると、火がひとりでに跳ね回り、ブロックを崩していく。
+          {ja`目標の層と、持っていくものを決めて出発すると、火がひとりでに跳ね回り、ブロックを壊していく。
               途中で操作することはない。ブラウザを閉じているあいだも、挑戦は同じ速さで進む。
               次に開いたときは、留守のあいだの様子を早送りで見られる。`}
         </p>
       </Section>
       <Section title="灯りが尽きる前に、目標の層へ">
         <p>
-          {ja`灯りは時間とともに減っていき、茨や毒に触れるとさらに減る。層を突破すると少し戻る。
-              深い層ほど闇が濃く、灯りは速く減る。
-              目標の層を突破すれば、拾ったものを持って帰れる。
+          {ja`灯りは時間とともに減っていく。茨や毒茸に触れると、さらに灯りを失う。層を突破すると少し戻る。
+              深い層ほど闇が濃く、灯りの減りが速い。
+              目標の層を突破すれば、拾ったものを持ち帰れる。
               その前に灯りが尽きると、持っていったものも、拾ったものもすべて失う。`}
         </p>
       </Section>
       <Section title="浅い層で集めて、深い層に備える">
         <p>
           {ja`ブロックに混じった宝箱から、装備や道具が見つかる。目標の層を突破したときも、装備が必ず1つ見つかる。
-              深い層ほど強いものが出るが、欲張ればすべてを失う。
-              まずは浅い層を往復し、そのステージで何に灯りを奪われるのかを確かめるとよい。
-              準備の画面では、これまでに見た層の様子を確認できる。`}
+              深い層ほど強い装備が見つかるが、欲張ればすべてを失う。
+              まずは浅い層を往復し、そのステージで何によって灯りを失うのかをつかむとよい。
+              これまでに見た層の記録は、ステージを選んだあとの画面で確かめられる。`}
         </p>
       </Section>
       <Section title="持っていけるもの">
         <p>
           {ja`火とランタンを1つずつ、道具を${slots}つまで。
               火はブロックの壊し方を、ランタンは灯りの保ち方を決める。
-              道具は1回の挑戦で使い切る。ただし油瓶、帰還の羽、身代わり人形は、使わずに帰れば残る。
-              大事な装備で深い層に挑むときは、身代わり人形があると、失敗しても装備を失わずに済む。`}
+              道具は1回の挑戦で使い切る。ただし油瓶、帰還の羽、身代わり人形は、使わずに戻れば残る。
+              大事な装備で深い層に挑むときは、身代わり人形を持っていくと、失敗しても装備を失わずに済む。`}
         </p>
       </Section>
       <Section title="装備を鍛える">
         <p>
-          {ja`同じ強さの火が2つあれば、倉庫で片方を素材にして、もう片方を鍛えられる。種類は違ってもよい。ランタンも同じ。
+          {ja`強化値(「+3」などの数)が同じ火が2つあれば、倉庫で鍛えられる。
+              片方を素材にし、光の欠片を払うと、もう片方の強化値が1つ上がる。種類は違ってもよい。ランタンも同じ。
               残り火と古びたランタンは、失敗してもなくならず、光の欠片だけで鍛えられる。
-              ただし、いちばん先のステージの目安より1つ上までしか強くならない。`}
+              ただし、いちばん先のステージの目安より1つ上までしか鍛えられない。`}
         </p>
       </Section>
       <Section title="行商人から買う">
         <p>
           {ja`行商人は、いちばん先のステージで見つかる装備と道具を売っている。
               そのステージの深くまで進んだことがあるほど、強い装備が並ぶ。
-              品ぞろえは挑戦から戻るたびに変わり、光の欠片を払えばその場でも入れ替えられる。
-              欲しい装備がなかなか見つからないときや、欠片が余ったときに使うとよい。`}
+              品ぞろえは挑戦から戻るたびに入れ替わり、光の欠片を払えばその場でも入れ替えられる。
+              ほしい装備がなかなか見つからないときや、光の欠片が余ったときに買うとよい。`}
         </p>
       </Section>
       <Section title="火勢">
@@ -226,7 +227,7 @@ function Runs() {
       }
     >
       {runs.length === 0 ? (
-        <p className="empty">まだ一度も洞へ入っていない。</p>
+        <p className="empty">まだ一度も挑戦していない。</p>
       ) : (
         <ol className="runs">
           {runs.map((r) => (
@@ -236,7 +237,9 @@ function Runs() {
               <span>
                 目標{r.cfg.target}層 / 突破{r.cleared}層 / {duration(r.ticks)}
               </span>
-              <span className="runs-end">{OUTCOME_NAME[r.outcome]}</span>
+              <span className="runs-end">
+                {outcomeName(r.outcome, r.cleared === STAGES[r.cfg.stage].floors)}
+              </span>
               <span className="runs-gear">
                 {[
                   itemLabel({ type: 'flame', ...r.cfg.flame }),
@@ -323,7 +326,7 @@ function Settings() {
         <div className="setting">
           <label htmlFor="notify">
             挑戦が終わったら知らせる
-            <small>このページをタブで開いたままにしているあいだだけ届く。</small>
+            <small>このページをタブで開いたままにしているあいだだけ届きます。</small>
           </label>
           <input
             id="notify"
@@ -335,7 +338,7 @@ function Settings() {
       </Section>
       <Section
         title="セーブデータ"
-        note="進み具合は、このブラウザの中にだけ保存されている。別の端末へ移すときは、コピーして読み込む。"
+        note="進み具合は、このブラウザの中にだけ保存されます。別の端末へ移すときは、コピーして読み込んでください。"
       >
         <div className="setting-actions">
           <Button onClick={() => void copy()}>コピーする</Button>
@@ -380,7 +383,7 @@ function Settings() {
       )}
       {asking === 'reset' && (
         <Dialog title="最初からやり直しますか" onClose={() => setAsking(null)}>
-          <p>装備も記録もすべて消え、元に戻せません。</p>
+          <p>装備も道具も記録もすべて消え、元に戻せません。</p>
           <div className="dialog-actions">
             <Button data-focus onClick={() => setAsking(null)}>
               やめる

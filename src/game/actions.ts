@@ -92,18 +92,18 @@ export interface Plan {
 /** 出発できない理由。出発できるなら null */
 export function planProblem(save: Save, plan: Plan): string | null {
   const stage = STAGES[plan.stage]
-  if (save.run) return 'すでに挑戦中です'
-  if (!isOpen(save, plan.stage)) return 'まだ挑めないステージです'
-  if (plan.target < 1 || plan.target > stage.floors) return '目標の層が範囲の外です'
-  if (plan.tools.length > toolSlots(save)) return '道具が多すぎます'
-  if (new Set(plan.tools).size !== plan.tools.length) return '同じ道具は1つしか持てません'
-  if (plan.tools.some((t) => (save.stock.tools[t] ?? 0) < 1)) return '持っていない道具があります'
+  if (save.run) return 'すでに挑戦中'
+  if (!isOpen(save, plan.stage)) return 'まだ挑めないステージ'
+  if (plan.target < 1 || plan.target > stage.floors) return '目標の層が範囲の外'
+  if (plan.tools.length > toolSlots(save)) return '道具が多すぎる'
+  if (new Set(plan.tools).size !== plan.tools.length) return '同じ道具は1つしか持っていけない'
+  if (plan.tools.some((t) => (save.stock.tools[t] ?? 0) < 1)) return '持っていない道具がある'
   for (const kind of ['flame', 'lantern'] as const) {
     const gear: Gear<string> = plan[kind]
     if (isStarter(kind, gear.id)) {
-      if (gear.plus !== starterPlus(save, kind)) return '初期装備の強化値が違います'
+      if (gear.plus !== starterPlus(save, kind)) return '装備の強化値が違う'
     } else if (gearCount(save.stock, kind, gear.id, gear.plus) < 1) {
-      return '持っていない装備です'
+      return '持っていない装備がある'
     }
   }
   return null

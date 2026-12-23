@@ -23,6 +23,10 @@ export function clock(ticks: number): string {
 
 export const percent = (ratio: number): string => `${Math.round(ratio * 100)}%`
 
+/** 倍率を「−65%」「+10%」のような増減の割合で表す */
+export const change = (ratio: number): string =>
+  `${ratio < 1 ? '−' : '+'}${percent(Math.abs(ratio - 1))}`
+
 export const CAUSE_NAME: Record<LossCause, string> = {
   time: '時間',
   poison: '毒',
@@ -32,12 +36,16 @@ export const CAUSE_NAME: Record<LossCause, string> = {
   boss: '番人',
 }
 
-export const OUTCOME_NAME: Record<Outcome, string> = {
+const OUTCOME_NAME: Record<Outcome, string> = {
   success: '生還',
-  escape: '帰還の羽で脱出',
+  escape: '脱出',
   fail: '灯りが尽きた',
   retire: 'リタイア',
 }
+
+/** 挑戦の結果の呼び名。最後の層を突破したときは、生還ではなく踏破と呼ぶ。 */
+export const outcomeName = (outcome: Outcome, atLastFloor: boolean): string =>
+  outcome === 'success' && atLastFloor ? '踏破' : OUTCOME_NAME[outcome]
 
 const dateFormat = new Intl.DateTimeFormat('ja-JP', {
   month: 'numeric',

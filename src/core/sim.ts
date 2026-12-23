@@ -755,7 +755,7 @@ export class Sim {
     return c
   }
 
-  /** 封印石への道のりを reach 歩まで進んだうち、岩盤に遮られずに見通せる、いちばん先のマス */
+  /** 封印石への道のりを reach 歩まで進んだうち、壁に遮られずに見通せる、いちばん先のマス */
   private seenFlow(i: number, reach: number): number {
     let best = -1
     for (let steps = 1; steps <= reach; steps++) {
@@ -766,7 +766,7 @@ export class Sim {
     return best
   }
 
-  /** 点 (x, y) からマス c の中心まで、岩盤がないか */
+  /** 点 (x, y) からマス c の中心まで、壁がないか */
   private sees(x: number, y: number, c: number): boolean {
     const { w, kind } = this
     const dx = (c % w) + 0.5 - x

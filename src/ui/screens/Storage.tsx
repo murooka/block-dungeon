@@ -31,7 +31,7 @@ import {
   trainLimit,
 } from '../../game/rules.ts'
 import { Button, Dialog, itemDesc, itemLabel, ItemLine, Section } from '../components.tsx'
-import { ja } from '../format.ts'
+import { change, ja } from '../format.ts'
 import { ItemIcon, ShardIcon } from '../icons.tsx'
 import { store, useSave } from '../store.ts'
 
@@ -54,8 +54,8 @@ export function Storage() {
         <div>
           <h1>倉庫</h1>
           <p>
-            {ja`同じ強さの火どうし、ランタンどうしが2つあれば、片方を素材にして、もう片方を鍛えられる。
-                残り火と古びたランタンは、光の欠片だけで鍛えられる。`}
+            {ja`強化値(「+3」などの数)が同じ火が2つあれば、片方を素材にし、光の欠片を払って、もう片方を鍛えられる。
+                ランタンも同じ。残り火と古びたランタンは、光の欠片だけで鍛えられる。`}
           </p>
         </div>
       </header>
@@ -99,7 +99,7 @@ export function Storage() {
       </Section>
       <Section title="道具">
         {tools.length === 0 ? (
-          <p className="empty">道具はまだない。宝箱から見つかるほか、行商人からも買える。</p>
+          <p className="empty">道具を持っていない。宝箱から見つかるほか、行商人からも買える。</p>
         ) : (
           <ul className="tiles">
             {tools.map((id) => (
@@ -293,13 +293,13 @@ function Training({
       <p className="empty">
         {frontier(save).id === 'endless'
           ? 'これ以上は鍛えられない。'
-          : 'いまはこれ以上鍛えられない。次のステージが開くと、また鍛えられる。'}
+          : 'いまはこれ以上鍛えられない。次のステージへの道が開くと、また鍛えられる。'}
       </p>
     )
   }
   return (
     <>
-      <p className="empty">失敗してもなくならない。ステージを踏破しても強くなる。</p>
+      <p className="empty">失敗してもなくならない。ステージを踏破しても強化値が上がる。</p>
       <div className="detail-actions">
         <div>
           <Button
@@ -343,10 +343,12 @@ function Stats({ item }: { item: LootItem }) {
     const l = LANTERNS[item.id]
     return (
       <dl className="stats">
-        <Stat name="灯りの容量" value={lanternCapacity(item.id, item.plus).toFixed(0)} />
-        <Stat name="灯りの減る速さ" value={`×${l.drain}`} />
-        {l.contact !== 1 && <Stat name="茨・爆風・番人から失う量" value={`×${l.contact}`} />}
-        {l.poison !== 1 && <Stat name="毒で失う量" value={`×${l.poison}`} />}
+        <Stat name="容量" value={lanternCapacity(item.id, item.plus).toFixed(0)} />
+        {l.drain !== 1 && <Stat name="灯りの減り" value={change(l.drain)} />}
+        {l.contact !== 1 && (
+          <Stat name="茨、爆風、番人の攻撃で失う灯り" value={change(l.contact)} />
+        )}
+        {l.poison !== 1 && <Stat name="毒で失う灯り" value={change(l.poison)} />}
       </dl>
     )
   }

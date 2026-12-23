@@ -1287,6 +1287,13 @@ button.slot:hover,
   }
 }
 
+/* 幅の狭いスマホで、ボタンの文字が折り返さないように余白を詰める */
+@media (max-width: 379px) {
+  .run-pace .btn {
+    padding-inline: 8px;
+  }
+}
+
 .banner {
   position: absolute;
   inset: 34% 0 auto;

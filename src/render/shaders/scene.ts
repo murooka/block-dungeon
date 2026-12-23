@@ -6,7 +6,7 @@ import { NOISE } from './common.ts'
  */
 const BOARD = /* glsl */ `
 uniform vec2 uSize;     // 盤面の大きさ(マス)
-uniform float uMargin;  // 盤面の外側に見せる岩盤の幅(マス)
+uniform float uMargin;  // 盤面の外側に見せる壁の幅(マス)
 `
 
 const TO_CLIP = /* glsl */ `
@@ -83,7 +83,7 @@ uniform vec3 uWallTint;
 uniform vec3 uFlame;
 uniform vec2 uLightTexel;
 uniform sampler2D uGrid;    // r: 種類 + 模様 * 32, g: 耐久の割合, b: 光った直後, a: 燃え具合
-uniform sampler2D uOcc;     // r: 光を遮るか, g: 岩盤か。外周に 1 マスの縁が付く
+uniform sampler2D uOcc;     // r: 光を遮るか, g: 壁か。外周に 1 マスの縁が付く
 uniform sampler2D uLight;
 uniform sampler2D uGround;
 uniform sampler2D uWall;

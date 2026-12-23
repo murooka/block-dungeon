@@ -50,7 +50,7 @@ export interface FlameDef {
   pierce?: readonly number[]
   /** ブロックを壊したとき、火が分かれる確率と、分かれた火の寿命(秒) */
   split?: { chance: number; life: number }
-  /** 何回当たるごとに爆ぜるか */
+  /** 何回当たるごとに爆発するか */
   burst?: { every: number; radius: number; power: number }
   /** 当たるたびに、近くのブロックへ装甲を無視した稲妻が飛ぶ。触れると危ないブロックを先に狙う。 */
   bolt?: { targets: number; range: number; power: number; cooldown: number }
@@ -92,7 +92,7 @@ const flames: FlameDef[] = [
   {
     id: 'ember',
     name: '残り火',
-    desc: '特別な力のない小さな火。なくなることがない。',
+    desc: '特別な力のない、ふつうの火。失敗してもなくならない。',
     color: [1.0, 0.72, 0.42],
     atk: 11.5,
     speed: 15,
@@ -101,7 +101,7 @@ const flames: FlameDef[] = [
   {
     id: 'hammer',
     name: '鉄槌の火',
-    desc: '重く、大きく、遅い。一撃がとても強く、装甲の上からでも叩き割る。',
+    desc: '大きく、遅い。攻撃がとても重く、装甲の上からでも壊せる。',
     color: [1.0, 0.5, 0.2],
     atk: 25.5,
     speed: 9.5,
@@ -110,7 +110,7 @@ const flames: FlameDef[] = [
   {
     id: 'gale',
     name: '疾風の火',
-    desc: '小さく、とても速い。広い場所を飛び回るのが得意で、一撃は軽い。',
+    desc: '小さく、とても速い。広い場所を跳ね回るのが得意で、攻撃は軽い。',
     color: [0.45, 0.95, 0.9],
     atk: 9.5,
     speed: 26,
@@ -119,7 +119,7 @@ const flames: FlameDef[] = [
   {
     id: 'lance',
     name: '貫きの火',
-    desc: '一撃が後ろの2マスまで貫く。壊したブロックは、跳ね返らずに通り抜ける。',
+    desc: '攻撃が後ろの2マスまで貫く。ブロックを壊したときは、跳ね返らずに通り抜ける。',
     color: [0.72, 0.62, 1.0],
     atk: 9.5,
     speed: 15.5,
@@ -129,7 +129,7 @@ const flames: FlameDef[] = [
   {
     id: 'split',
     name: '分かれ火',
-    desc: 'ブロックを壊すと、ときどき火が分かれて増える。1つ1つの力は弱い。',
+    desc: 'ブロックを壊すと、ときどき火が分かれて増える。1つ1つの攻撃は軽い。',
     color: [1.0, 0.92, 0.45],
     atk: 9.2,
     speed: 15,
@@ -138,8 +138,8 @@ const flames: FlameDef[] = [
   },
   {
     id: 'burst',
-    name: '爆ぜ火',
-    desc: '6回当たるごとに爆ぜて、周りのブロックをまとめて壊す。',
+    name: '爆発の火',
+    desc: '6回当たるごとに爆発し、周りのブロックをまとめて壊す。',
     color: [1.0, 0.36, 0.3],
     atk: 8,
     speed: 14.5,
@@ -169,7 +169,7 @@ const flames: FlameDef[] = [
   {
     id: 'wildfire',
     name: '燎原の火',
-    desc: '当たったブロックに火がつき、隣へ燃え広がる。蔦はよく燃え、鋼は燃えない。',
+    desc: '当たったブロックが燃え、隣のブロックへ燃え広がる。蔦はよく燃え、鋼は燃えない。',
     color: [1.0, 0.62, 0.15],
     atk: 6.5,
     speed: 14,
@@ -182,7 +182,7 @@ const lanterns: LanternDef[] = [
   {
     id: 'old',
     name: '古びたランタン',
-    desc: '使い込まれた普通のランタン。なくなることがない。',
+    desc: '使い込まれた、ふつうのランタン。失敗してもなくならない。',
     capacity: 100,
     drain: 1,
     contact: 1,
@@ -194,7 +194,7 @@ const lanterns: LanternDef[] = [
   {
     id: 'iron',
     name: '鉄のランタン',
-    desc: '灯りの容量がとても大きい。重いので、灯りの減りは少し速い。',
+    desc: '容量がとても大きい。そのぶん、灯りの減りは少し速い。',
     capacity: 140,
     drain: 1.1,
     contact: 1,
@@ -206,7 +206,7 @@ const lanterns: LanternDef[] = [
   {
     id: 'travel',
     name: '旅人のランタン',
-    desc: '灯りの減りが遅く、長い旅に向く。容量は小さい。',
+    desc: '灯りの減りが遅く、長い挑戦に向く。容量は小さい。',
     capacity: 85,
     drain: 0.6,
     contact: 1,
@@ -281,13 +281,13 @@ const tools: ToolDef[] = [
   {
     id: 'oil',
     name: '油瓶',
-    desc: '灯りが30%を切ると注がれ、容量の50%を取り戻す。',
+    desc: '灯りが30%を切ると油が注がれ、容量の50%ぶんの灯りが戻る。',
     oneshot: true,
   },
   {
     id: 'feather',
     name: '帰還の羽',
-    desc: '灯りが8%を切ると拠点へ戻る。装備は残り、拾ったものは半分になる。',
+    desc: '灯りが8%を切ると、拠点へ脱出する。装備は残り、拾ったものは半分になる。',
     oneshot: true,
   },
   {
@@ -298,26 +298,26 @@ const tools: ToolDef[] = [
   },
   {
     id: 'seed',
-    name: '分け火の種',
-    desc: '層に入るたびに火が5つに分かれ、50秒のあいだ一緒に掘る。',
+    name: '分かれ火の種',
+    desc: '層に入るたびに、50秒のあいだ火が5つに分かれる。',
     oneshot: false,
   },
   {
     id: 'whet',
     name: '砥石',
-    desc: '装甲で減らされるダメージが6割少なくなる。',
+    desc: '装甲の効き目を60%減らす。',
     oneshot: false,
   },
   {
     id: 'incense',
     name: '解毒の香',
-    desc: '毒で失う灯りが7割少なくなる。',
+    desc: '毒で失う灯りを70%減らす。',
     oneshot: false,
   },
   {
     id: 'glove',
     name: '革の手甲',
-    desc: '茨、爆風、番人の攻撃で失う灯りが半分になる。',
+    desc: '茨、爆風、番人の攻撃で失う灯りを50%減らす。',
     oneshot: false,
   },
   {
@@ -347,7 +347,7 @@ const tools: ToolDef[] = [
   {
     id: 'doll',
     name: '身代わり人形',
-    desc: '失敗しても、火とランタンを失わずに済む。拾ったものは失う。',
+    desc: '失敗しても、装備を失わずに済む。拾ったものは失う。',
     oneshot: true,
   },
 ]

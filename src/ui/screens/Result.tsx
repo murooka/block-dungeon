@@ -3,7 +3,7 @@ import { STAGES } from '../../core/stages.ts'
 import { type FloorStats, LOSS_CAUSES, type LossCause } from '../../core/types.ts'
 import type { Settlement } from '../../game/actions.ts'
 import { Button, ItemList, Section } from '../components.tsx'
-import { CAUSE_NAME, duration, percent } from '../format.ts'
+import { CAUSE_NAME, duration, outcomeName, percent } from '../format.ts'
 import { go } from '../route.ts'
 import { type RunResult, store } from '../store.ts'
 
@@ -21,7 +21,7 @@ export function Result({ result }: { result: RunResult }) {
         <p>
           {stage.name} 目標{sim.target}層 / {duration(sim.tick)}
         </p>
-        <h1>{headline(sim, s)}</h1>
+        <h1>{outcomeName(s.outcome, sim.floor === stage.floors)}</h1>
         <p>{summary(sim, s)}</p>
       </header>
       {s.unlocked && (
@@ -31,7 +31,7 @@ export function Result({ result }: { result: RunResult }) {
       )}
       <div className="result-grid">
         {s.bonus.length > 0 && (
-          <Section title={s.unlocked ? '踏破の報酬' : 'はじめての生還の祝い'}>
+          <Section title={s.unlocked ? '踏破の報酬' : 'はじめての生還の報酬'}>
             <ItemList items={s.bonus} />
           </Section>
         )}
@@ -40,7 +40,7 @@ export function Result({ result }: { result: RunResult }) {
             {s.gained.length > 0 ? (
               <ItemList items={s.gained} />
             ) : (
-              <p className="empty">何も見つからなかった。</p>
+              <p className="empty">持ち帰るものは、何もなかった。</p>
             )}
           </Section>
         ) : (
@@ -53,7 +53,7 @@ export function Result({ result }: { result: RunResult }) {
           </Section>
         )}
         {s.kept.length > 0 && (
-          <Section title="倉庫に戻ったもの">
+          <Section title="倉庫へ戻ったもの">
             <ItemList items={s.kept} />
           </Section>
         )}
@@ -78,22 +78,15 @@ export function Result({ result }: { result: RunResult }) {
   )
 }
 
-function headline(sim: Sim, s: Settlement): string {
-  if (s.outcome === 'success') return sim.floor === sim.stage.floors ? '踏破' : '生還'
-  if (s.outcome === 'escape') return '脱出'
-  if (s.outcome === 'retire') return 'リタイア'
-  return '灯りが尽きた'
-}
-
 function summary(sim: Sim, s: Settlement): string {
   if (s.outcome === 'success') {
     return sim.floor === sim.stage.floors
-      ? `${sim.stage.name}を、いちばん奥まで突破した。`
-      : `${sim.floor}層まで突破し、灯りを${percent(sim.lightRatio)}残して戻った。`
+      ? `${sim.stage.name}の最後の層を突破した。`
+      : `${sim.floor}層まで突破し、灯りを${percent(sim.lightRatio)}残して生還した。`
   }
-  if (s.outcome === 'escape') return `${sim.floor}層で帰還の羽を使い、装備を守った。`
-  if (s.outcome === 'retire') return `${sim.floor}層で引き返した。`
-  return `${sim.floor}層目を${Math.floor(sim.progress * 99)}%まで進めたところで、闇に呑まれた。`
+  if (s.outcome === 'escape') return `${sim.floor}層で帰還の羽を使い、脱出した。`
+  if (s.outcome === 'retire') return `${sim.floor}層でリタイアした。`
+  return `${sim.floor}層を${Math.floor(sim.progress * 99)}%まで進めたところだった。`
 }
 
 const lossOf = (f: FloorStats, cap: number) => LOSS_CAUSES.map((c) => [c, f.lost[c] / cap] as const)
@@ -160,10 +153,10 @@ function findings(sim: Sim): string[] {
       `失った灯りの${percent(lost[worst] / total)}は、${CAUSE_NAME[worst]}によるものだった。`,
     )
   } else {
-    out.push('灯りのほとんどは、時間がたつにつれて減っていった。')
+    out.push('失った灯りのほとんどは、時間によるものだった。')
   }
   if (deflected / Math.max(1, hits) > 0.1) {
-    out.push(`当たった回数の${percent(deflected / hits)}が、装甲に弾かれていた。`)
+    out.push(`攻撃の${percent(deflected / hits)}が、装甲に弾かれていた。`)
   }
   const slow = sim.history.toSorted((a, b) => b.ticks - a.ticks)[0]
   if (slow && sim.history.length > 1) {
@@ -171,6 +164,6 @@ function findings(sim: Sim): string[] {
   }
   const peak = Math.max(...sim.history.map((f) => f.peakBalls))
   if (peak >= 8) out.push(`火は、いちばん多いときで${peak}個に増えていた。`)
-  if (sim.spent.includes('oil')) out.push('油瓶が注がれ、灯りを取り戻していた。')
+  if (sim.spent.includes('oil')) out.push('油瓶の油が注がれ、灯りが戻っていた。')
   return out
 }

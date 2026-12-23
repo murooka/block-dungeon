@@ -143,7 +143,7 @@ export class Atlas {
     return pair
   }
 
-  /** 地面と岩盤。w と h は、縁を含む盤面の大きさ(マス) */
+  /** 地面と壁。w と h は、縁を含む盤面の大きさ(マス) */
   ground(w: number, h: number, seed: number) {
     const [ground, wall, normal] = this.bake(
       Math.round(w * GROUND_PX),

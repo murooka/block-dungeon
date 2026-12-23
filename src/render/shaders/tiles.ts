@@ -464,12 +464,12 @@ Tile tile(vec2 p) {
 ${TAIL}
 `
 
-/** 地面と岩盤。マスの継ぎ目が出ないよう、盤面全体を 1 枚に焼き込む。 */
+/** 地面と壁。マスの継ぎ目が出ないよう、盤面全体を 1 枚に焼き込む。 */
 export const GROUND_FRAG = /* glsl */ `
 in vec2 vUv;
 layout(location = 0) out vec4 oGround; // rgb: 色, a: 光沢
 layout(location = 1) out vec4 oWall;
-layout(location = 2) out vec4 oNormal; // xy: 地面の法線, zw: 岩盤の法線
+layout(location = 2) out vec4 oNormal; // xy: 地面の法線, zw: 壁の法線
 uniform vec2 uSize;
 uniform float uSeed;
 ${NOISE}
