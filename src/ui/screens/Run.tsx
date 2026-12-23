@@ -163,8 +163,8 @@ export function Run({ run }: { run: ActiveRun }) {
         <Dialog title="リタイアしますか" onClose={() => setAsking(false)}>
           <p>
             {keepsGear(run.cfg)
-              ? `灯りが尽きたときと同じように、${run.cfg.tools.length > 0 ? '道具と' : ''}拾ったものをすべて失います。装備と、層ごとの記録は残ります。`
-              : '灯りが尽きたときと同じように、持っていったものも、拾ったものもすべて失います。層ごとの記録は残ります。'}
+              ? `灯りが尽きたときと同じように、${run.cfg.tools.length > 0 ? '道具と' : ''}拾ったものをすべて失います。装備と、階層ごとの記録は残ります。`
+              : '灯りが尽きたときと同じように、持っていったものも、拾ったものもすべて失います。階層ごとの記録は残ります。'}
           </p>
           <div className="dialog-actions">
             <Button data-focus onClick={() => setAsking(false)}>
@@ -220,7 +220,7 @@ function Progress({ hud }: { hud: Hud | null }) {
         : `突破まで${percent(left)}`
   return (
     <div className="progress" data-goal={hud.goal}>
-      <span className="progress-label">{hud.stairs ? '次の層へ' : label}</span>
+      <span className="progress-label">{hud.stairs ? '次の階層へ' : label}</span>
       <span className="progress-bar">
         <span style={{ scale: `${hud.progress} 1` }} />
       </span>
@@ -245,7 +245,7 @@ function Banner({ hud, cfg, since }: { hud: Hud; cfg: RunConfig; since: number }
     <div className="banner" key={mark.t}>
       <p>{mark.floor}層 突破</p>
       <small>
-        {left === 0 ? '目標の層を突破した' : left === 1 ? '次が目標の層' : `あと${left}層`}
+        {left === 0 ? '目標の階層を突破した' : left === 1 ? '次が目標の階層' : `あと${left}層`}
       </small>
     </div>
   )
@@ -275,10 +275,10 @@ function Eta({ cfg, hud, floors }: { cfg: RunConfig; hud: Hud; floors: readonly 
   let ticks = 0
   for (let f = hud.floor; f <= cfg.target; f++) {
     const t = averageTicks(floors[f - 1]) ?? pace
-    if (t === null) return <p className="eta">目標の層までにかかる時間は、まだ分からない。</p>
+    if (t === null) return <p className="eta">目標の階層までにかかる時間は、まだ分からない。</p>
     ticks += f === hud.floor ? t * (1 - hud.progress) : t
   }
-  return <p className="eta">灯りがもてば、あと約{duration(ticks)}で目標の層を突破できる。</p>
+  return <p className="eta">灯りがもてば、あと約{duration(ticks)}で目標の階層を突破できる。</p>
 }
 
 export function logText(e: LogEntry): string {
@@ -302,7 +302,7 @@ export function logText(e: LogEntry): string {
     case 'danger':
       return '灯りが尽きかけている'
     case 'end':
-      if (e.outcome === 'success') return '目標の層を突破し、生還した'
+      if (e.outcome === 'success') return '目標の階層を突破し、生還した'
       if (e.outcome === 'escape') return '帰還の羽で脱出した'
       if (e.outcome === 'retire') return 'リタイアした'
       return `灯りが尽きた(主な原因は${CAUSE_NAME[e.cause ?? 'time']})`

@@ -111,7 +111,7 @@ function Away() {
 }
 
 const NAV: [Route, string, UiIconName][] = [
-  [{ name: 'home' }, '洞', 'shaft'],
+  [{ name: 'home' }, 'ダンジョン', 'shaft'],
   [{ name: 'storage' }, '倉庫', 'chest'],
   [{ name: 'merchant' }, '行商人', 'pack'],
   [{ name: 'notebook', page: 'guide' }, '手帳', 'book'],

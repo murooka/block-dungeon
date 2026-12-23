@@ -24,7 +24,7 @@ export function Home({ runDone }: { runDone: boolean }) {
             <StageBand key={s.id} stage={s} current={s.id === last.id} />
           ))}
         </ol>
-        {last.no < 9 && <p>洞は、まだ下へ続いている。</p>}
+        {last.no < 9 && <p>ダンジョンは、まだ下へ続いている。</p>}
       </div>
     </div>
   )
@@ -62,7 +62,7 @@ function StageBand({ stage, current }: { stage: StageDef; current: boolean }) {
               <UiIcon name="lock" />
               まだ見えない
             </h3>
-            <p>上のステージの最後の層を突破すると、道が開く。</p>
+            <p>上のステージの最後の階層を突破すると、次のステージが開く。</p>
           </div>
         </div>
       </li>

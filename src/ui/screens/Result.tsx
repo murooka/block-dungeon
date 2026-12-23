@@ -26,7 +26,7 @@ export function Result({ result }: { result: RunResult }) {
       </header>
       {s.unlocked && (
         <p className="unlock">
-          さらに下への道が開いた。<b>{STAGES[s.unlocked].name}</b>に挑めるようになった。
+          次のステージが開いた。<b>{STAGES[s.unlocked].name}</b>に挑めるようになった。
         </p>
       )}
       <div className="result-grid">
@@ -57,7 +57,11 @@ export function Result({ result }: { result: RunResult }) {
             <ItemList items={s.kept} />
           </Section>
         )}
-        <Section title="層ごとの記録" note="帯の長さは、その層で失った灯りの量。" className="wide">
+        <Section
+          title="階層ごとの記録"
+          note="帯の長さは、その階層で失った灯りの量。"
+          className="wide"
+        >
           <FloorChart sim={sim} />
         </Section>
         <Section title="気づいたこと" className="wide">
@@ -81,7 +85,7 @@ export function Result({ result }: { result: RunResult }) {
 function summary(sim: Sim, s: Settlement): string {
   if (s.outcome === 'success') {
     return sim.floor === sim.stage.floors
-      ? `${sim.stage.name}の最後の層を突破した。`
+      ? `${sim.stage.name}の最後の階層を突破した。`
       : `${sim.floor}層まで突破し、灯りを${percent(sim.lightRatio)}残して生還した。`
   }
   if (s.outcome === 'escape') return `${sim.floor}層で帰還の羽を使い、脱出した。`
@@ -164,6 +168,6 @@ function findings(sim: Sim): string[] {
   }
   const peak = Math.max(...sim.history.map((f) => f.peakBalls))
   if (peak >= 8) out.push(`火は、いちばん多いときで${peak}個に増えていた。`)
-  if (sim.spent.includes('oil')) out.push('油瓶の油が注がれ、灯りが戻っていた。')
+  if (sim.spent.includes('oil')) out.push('油瓶の油が注がれ、灯りが回復していた。')
   return out
 }

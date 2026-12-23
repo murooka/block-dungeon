@@ -98,10 +98,12 @@ export function Welcome() {
         <p>
           火を放てば、あとは見守るだけ。
           <br />
-          ブラウザを閉じているあいだも、火は暗い洞を降りていく。
+          ブラウザを閉じているあいだも、
+          <br />
+          火は暗いダンジョンを降りていく。
         </p>
         <Button kind="main" onClick={start}>
-          洞へ向かう
+          ダンジョンへ向かう
         </Button>
       </div>
     </div>

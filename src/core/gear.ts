@@ -128,8 +128,8 @@ const flames: FlameDef[] = [
   },
   {
     id: 'split',
-    name: '分かれ火',
-    desc: 'ブロックを壊すと、ときどき火が分かれて増える。1つ1つの攻撃は軽い。',
+    name: '分裂の火',
+    desc: 'ブロックを壊すと、ときどき火が分裂する。1つ1つの攻撃は軽い。',
     color: [1.0, 0.92, 0.45],
     atk: 9.2,
     speed: 15,
@@ -242,7 +242,7 @@ const lanterns: LanternDef[] = [
   {
     id: 'hearth',
     name: '焚き火のランタン',
-    desc: '層を突破したときの休憩で、灯りがたくさん戻る。',
+    desc: '階層を突破したときの休憩で、灯りが大きく回復する。',
     capacity: 100,
     drain: 1,
     contact: 1,
@@ -254,7 +254,7 @@ const lanterns: LanternDef[] = [
   {
     id: 'reaper',
     name: '糧のランタン',
-    desc: 'ブロックを壊すたびに、灯りが少しずつ戻る。',
+    desc: 'ブロックを壊すたびに、灯りが少しずつ回復する。',
     capacity: 90,
     drain: 1,
     contact: 1,
@@ -281,7 +281,7 @@ const tools: ToolDef[] = [
   {
     id: 'oil',
     name: '油瓶',
-    desc: '灯りが30%を切ると油が注がれ、容量の50%ぶんの灯りが戻る。',
+    desc: '灯りが30%を切ると油が注がれ、容量の50%ぶんの灯りが回復する。',
     oneshot: true,
   },
   {
@@ -293,13 +293,13 @@ const tools: ToolDef[] = [
   {
     id: 'bomb',
     name: '火薬玉',
-    desc: '層に入るたびに、ブロックが密集した場所で2回爆発する。番人がいれば、番人を狙う。',
+    desc: '階層に入るたびに、ブロックが密集した場所で2回爆発する。番人がいれば、番人を狙う。',
     oneshot: false,
   },
   {
     id: 'seed',
-    name: '分かれ火の種',
-    desc: '層に入るたびに、50秒のあいだ火が5つに分かれる。',
+    name: '分裂の種',
+    desc: '階層に入るたびに、50秒のあいだ火が5つに分裂する。',
     oneshot: false,
   },
   {
@@ -335,7 +335,7 @@ const tools: ToolDef[] = [
   {
     id: 'wine',
     name: '狂い酒',
-    desc: '目標の層でだけ攻撃が2倍になる。その層では灯りの減りも1.5倍になる。',
+    desc: '目標の階層でだけ攻撃が2倍になる。その階層では灯りの減りも1.5倍になる。',
     oneshot: false,
   },
   {

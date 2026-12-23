@@ -81,9 +81,9 @@ export function Prepare({ id }: { id: StageId }) {
       </header>
       {save.totals.runs === 0 && (
         <p className="notice">
-          {ja`はじめての挑戦は、浅い層を目標にするのがおすすめ。出発したら操作はいらない。
+          {ja`はじめての挑戦は、浅い階層を目標にするのがおすすめ。出発したら操作はいらない。
               火がひとりでに跳ね回り、ブロックを壊していく。
-              目標の層を突破すれば、拾ったものを持ち帰れる。その前に灯りが尽きると、すべて失う。`}
+              目標の階層を突破すれば、拾ったものを持ち帰れる。その前に灯りが尽きると、すべて失う。`}
         </p>
       )}
       <div className="prepare-grid">
@@ -95,7 +95,7 @@ export function Prepare({ id }: { id: StageId }) {
         <div className="prepare-side">
           <Section
             title="持っていくもの"
-            note={`目安は、${suited === stage.floors ? '最後の層' : `${suited}層あたり`}に挑むときにほしい強化値。`}
+            note={`目安は、${suited === stage.floors ? '最後の階層' : `${suited}層あたり`}に挑むときにほしい強化値。`}
           >
             <div className="slots">
               <Slot
@@ -155,9 +155,9 @@ function FloorPicker({
   return (
     <Section
       title="どこまで進むか"
-      note="目標の層を突破すると、拾ったものを持ち帰れる。目標の層では、深さに見合った装備が必ず1つ見つかる。"
+      note="目標の階層を突破すると、拾ったものを持ち帰れる。目標の階層では、深さに見合った装備が必ず1つ見つかる。"
     >
-      <div className="floors" role="radiogroup" aria-label="目標の層">
+      <div className="floors" role="radiogroup" aria-label="目標の階層">
         {Array.from({ length: shown }, (_, i) => i + 1).map((n) => (
           <label
             key={n}
@@ -186,7 +186,7 @@ const HIDDEN_KINDS: number[] = [B.empty, B.wall, B.boss, B.chest, B.crystal, B.m
 
 function FloorFacts({ record, last }: { record: FloorRecord | undefined; last: boolean }) {
   if (!record) {
-    return <span className="floor-unknown">{last ? '最後の層' : 'まだ見ていない'}</span>
+    return <span className="floor-unknown">{last ? '最後の階層' : 'まだ見ていない'}</span>
   }
   const kinds = BLOCKS.filter((b) => record.kinds & (1 << b.id) && !HIDDEN_KINDS.includes(b.id))
   const average = averageTicks(record)

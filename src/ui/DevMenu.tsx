@@ -59,7 +59,7 @@ export function DevMenu() {
             装備と道具を一式もらう
           </button>
           <button type="button" onClick={unlock}>
-            次のステージへの道を開く
+            次のステージを開く
           </button>
         </div>
       )}

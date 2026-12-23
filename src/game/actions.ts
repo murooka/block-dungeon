@@ -94,7 +94,7 @@ export function planProblem(save: Save, plan: Plan): string | null {
   const stage = STAGES[plan.stage]
   if (save.run) return 'すでに挑戦中'
   if (!isOpen(save, plan.stage)) return 'まだ挑めないステージ'
-  if (plan.target < 1 || plan.target > stage.floors) return '目標の層が範囲の外'
+  if (plan.target < 1 || plan.target > stage.floors) return '目標の階層が範囲の外'
   if (plan.tools.length > toolSlots(save)) return '道具が多すぎる'
   if (new Set(plan.tools).size !== plan.tools.length) return '同じ道具は1つしか持っていけない'
   if (plan.tools.some((t) => (save.stock.tools[t] ?? 0) < 1)) return '持っていない道具がある'
