@@ -56,7 +56,7 @@ export function DevMenu() {
             </button>
           ))}
           <button type="button" onClick={give}>
-            装備と道具を一式もらう
+            全装備と全道具を入手
           </button>
           <button type="button" onClick={unlock}>
             次のステージを開く

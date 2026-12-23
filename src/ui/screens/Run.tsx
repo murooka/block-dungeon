@@ -61,7 +61,7 @@ export function Run({ run }: { run: ActiveRun }) {
         <button
           type="button"
           className="icon-btn"
-          aria-label="拠点へ戻る(挑戦は続く)"
+          aria-label="拠点へ戻る（挑戦は続く）"
           onClick={() => go({ name: 'home' })}
         >
           <UiIcon name="back" />
@@ -72,7 +72,7 @@ export function Run({ run }: { run: ActiveRun }) {
             <b>{hud?.floor ?? 1}</b> / {run.cfg.target}層
           </p>
         </div>
-        <p className="run-clock" aria-label="出発からの時間">
+        <p className="run-clock" aria-label="経過時間">
           {clock(hud?.elapsed ?? run.seenTick)}
         </p>
       </header>
@@ -86,7 +86,7 @@ export function Run({ run }: { run: ActiveRun }) {
         {hud && <LootFeed loot={hud.loot} />}
         {broken && (
           <p className="run-broken">
-            盤面を描けませんでした。続きを見るには、手帳の「設定」でセーブデータをコピーして、別のブラウザで読み込んでください。そのあいだも、挑戦は進みます。
+            盤面を表示できませんでした。続きを見るには、手帳の「設定」でセーブデータをコピーし、別のブラウザで読み込んでください。その間も挑戦は進みます。
             <small>{broken}</small>
           </p>
         )}
@@ -99,12 +99,12 @@ export function Run({ run }: { run: ActiveRun }) {
                 <UiIcon name="fast" />
                 {hud.speed.toFixed(hud.speed < 10 ? 1 : 0)}倍
               </b>
-              <small>あと{duration(Math.max(TICK_RATE, hud.behind))}ぶん</small>
+              <small>残り{duration(Math.max(TICK_RATE, hud.behind))}</small>
             </p>
-            <Button onClick={faster}>{boost === 1 ? 'もっと速く' : `早送り×${boost}`}</Button>
+            <Button onClick={faster}>{boost === 1 ? '速度を上げる' : `速度×${boost}`}</Button>
             <Button onClick={() => controller.current?.skip()}>
               <UiIcon name="skip" />
-              いまへ飛ぶ
+              スキップ
             </Button>
           </>
         ) : (
@@ -112,7 +112,7 @@ export function Run({ run }: { run: ActiveRun }) {
             <>
               <p>
                 <b>等速</b>
-                <small>いまの様子</small>
+                <small>リアルタイム</small>
               </p>
               <Eta cfg={run.cfg} hud={hud} floors={stageRecord(save, run.cfg.stage).floors} />
             </>
@@ -120,7 +120,7 @@ export function Run({ run }: { run: ActiveRun }) {
         )}
       </div>
       <aside className="run-side">
-        <div className="run-gear" aria-label="持っていったもの">
+        <div className="run-gear" aria-label="持ち込んだ装備と道具">
           <ItemLine item={{ type: 'flame', ...run.cfg.flame }} />
           <ItemLine item={{ type: 'lantern', ...run.cfg.lantern }} />
           {run.cfg.tools.map((id) => (
@@ -129,16 +129,16 @@ export function Run({ run }: { run: ActiveRun }) {
         </div>
         <section className="run-loot">
           <h2>
-            拾ったもの <small>{hud?.loot.filter((l) => l.type !== 'shard').length ?? 0}</small>
+            戦利品 <small>{hud?.loot.filter((l) => l.type !== 'shard').length ?? 0}</small>
           </h2>
           {hud && hud.loot.length > 0 ? (
             <ItemList items={hud.loot} />
           ) : (
-            <p className="empty">まだ何も拾っていない。</p>
+            <p className="empty">まだ戦利品はない。</p>
           )}
         </section>
         <section className="run-log">
-          <h2>これまでの出来事</h2>
+          <h2>これまでの経過</h2>
           <ol>
             {hud?.log.toReversed().map((e, i) => (
               <li key={hud.log.length - i} data-kind={e.k}>
@@ -160,15 +160,15 @@ export function Run({ run }: { run: ActiveRun }) {
         </footer>
       </aside>
       {asking && (
-        <Dialog title="リタイアしますか" onClose={() => setAsking(false)}>
+        <Dialog title="リタイアしますか？" onClose={() => setAsking(false)}>
           <p>
             {keepsGear(run.cfg)
-              ? `灯りが尽きたときと同じように、${run.cfg.tools.length > 0 ? '道具と' : ''}拾ったものをすべて失います。装備と、階層ごとの記録は残ります。`
-              : '灯りが尽きたときと同じように、持っていったものも、拾ったものもすべて失います。階層ごとの記録は残ります。'}
+              ? `失敗扱いとなり、${run.cfg.tools.length > 0 ? '道具と' : ''}戦利品をすべて失います。装備と階層ごとの記録は残ります。`
+              : '失敗扱いとなり、持ち込んだ装備と道具、戦利品をすべて失います。階層ごとの記録は残ります。'}
           </p>
           <div className="dialog-actions">
             <Button data-focus onClick={() => setAsking(false)}>
-              続ける
+              挑戦を続ける
             </Button>
             <Button
               kind="danger"
@@ -216,8 +216,8 @@ function Progress({ hud }: { hud: Hud | null }) {
     hud.goal === 'boss'
       ? `${hud.bossName} 残り${percent(left)}`
       : hud.goal === 'seals'
-        ? `封印石 残り${hud.sealsLeft}`
-        : `突破まで${percent(left)}`
+        ? `封印石 残り${hud.sealsLeft}個`
+        : `突破まで残り${percent(left)}`
   return (
     <div className="progress" data-goal={hud.goal}>
       <span className="progress-label">{hud.stairs ? '次の階層へ' : label}</span>
@@ -245,7 +245,11 @@ function Banner({ hud, cfg, since }: { hud: Hud; cfg: RunConfig; since: number }
     <div className="banner" key={mark.t}>
       <p>{mark.floor}層 突破</p>
       <small>
-        {left === 0 ? '目標の階層を突破した' : left === 1 ? '次が目標の階層' : `あと${left}層`}
+        {left === 0
+          ? '目標の階層を突破した'
+          : left === 1
+            ? '次が目標の階層'
+            : `目標まであと${left}層`}
       </small>
     </div>
   )
@@ -275,10 +279,10 @@ function Eta({ cfg, hud, floors }: { cfg: RunConfig; hud: Hud; floors: readonly 
   let ticks = 0
   for (let f = hud.floor; f <= cfg.target; f++) {
     const t = averageTicks(floors[f - 1]) ?? pace
-    if (t === null) return <p className="eta">目標の階層までにかかる時間は、まだ分からない。</p>
+    if (t === null) return <p className="eta">目標の階層までの所要時間はまだ予測できない。</p>
     ticks += f === hud.floor ? t * (1 - hud.progress) : t
   }
-  return <p className="eta">灯りがもてば、あと約{duration(ticks)}で目標の階層を突破できる。</p>
+  return <p className="eta">灯りが尽きなければ、約{duration(ticks)}後に目標の階層を突破する。</p>
 }
 
 export function logText(e: LogEntry): string {
@@ -290,8 +294,8 @@ export function logText(e: LogEntry): string {
     case 'loot': {
       const { name, plus } = itemLabel(e.item)
       return e.item.type === 'shard'
-        ? `${name}を${e.item.n}個拾った`
-        : `${name}${plus === null ? '' : `+${plus}`}を拾った`
+        ? `${name}を${e.item.n}個手に入れた`
+        : `${name}${plus === null ? '' : `+${plus}`}を手に入れた`
     }
     case 'tool':
       return `${TOOLS[e.id].name}を使った`
@@ -305,6 +309,6 @@ export function logText(e: LogEntry): string {
       if (e.outcome === 'success') return '目標の階層を突破し、生還した'
       if (e.outcome === 'escape') return '帰還の羽で脱出した'
       if (e.outcome === 'retire') return 'リタイアした'
-      return `灯りが尽きた(主な原因は${CAUSE_NAME[e.cause ?? 'time']})`
+      return `灯りが尽きた（主な原因：${CAUSE_NAME[e.cause ?? 'time']}）`
   }
 }

@@ -28,7 +28,7 @@ export const change = (ratio: number): string =>
   `${ratio < 1 ? '−' : '+'}${percent(Math.abs(ratio - 1))}`
 
 export const CAUSE_NAME: Record<LossCause, string> = {
-  time: '時間',
+  time: '時間経過',
   poison: '毒',
   thorn: '茨',
   blast: '爆風',

@@ -62,56 +62,57 @@ function Guide() {
   const slots = toolSlots(useSave())
   return (
     <div className="guide">
-      <Section title="出発したら、あとは待つだけ">
+      <Section title="挑戦の流れ">
         <p>
-          {ja`目標の階層と、持っていくものを決めて出発すると、火がひとりでに跳ね回り、ブロックを壊していく。
-              途中で操作することはない。ブラウザを閉じているあいだも、挑戦は同じ速さで進む。
-              次に開いたときは、留守のあいだの様子を早送りで見られる。`}
+          {ja`目標の階層と持ち込む装備・道具を選んで出発すると、火が自動で跳ね回り、ブロックを壊していく。
+              出発後の操作は必要ない。ブラウザを閉じている間も挑戦は進み、
+              次に開いたときに経過を早送りで見られる。`}
         </p>
       </Section>
-      <Section title="灯りが尽きる前に、目標の階層へ">
+      <Section title="灯りと生還">
         <p>
-          {ja`灯りは時間とともに減っていく。茨や毒茸に触れると、さらに灯りを失う。階層を突破すると少し回復する。
-              深い階層ほど闇が濃く、灯りを多く失う。
-              目標の階層を突破すれば、拾ったものを持ち帰れる。
-              その前に灯りが尽きると、持っていったものも、拾ったものもすべて失う。`}
+          {ja`灯りは時間経過で減り、茨や毒茸に触れるとさらに減る。
+              深い階層ほど減少量が増えるが、階層を突破すると少し回復する。
+              目標の階層を突破すれば生還となり、戦利品をすべて持ち帰れる。
+              その前に灯りが尽きると失敗となり、持ち込んだ装備と道具、戦利品をすべて失う。`}
         </p>
       </Section>
-      <Section title="浅い階層で集めて、深い階層に備える">
+      <Section title="装備と道具の集め方">
         <p>
-          {ja`ブロックに混じった宝箱から、装備や道具が見つかる。目標の階層を突破したときも、装備が必ず1つ見つかる。
-              深い階層ほど強い装備が見つかるが、欲張ればすべてを失う。
-              まずは浅い階層を往復し、そのステージで何によって灯りを失うのかをつかむとよい。
-              これまでに見た階層の記録は、ステージを選んだあとの画面で確かめられる。`}
+          {ja`装備や道具は、ブロックに混じった宝箱から手に入る。目標の階層を突破したときも、装備が必ず1つ手に入る。
+              深い階層ほど強力な装備を狙えるが、失敗すればすべてを失う。
+              まずは浅い階層への挑戦を繰り返し、そのステージで灯りが減る原因を把握するとよい。
+              訪れた階層の記録はステージの準備画面で確認できる。`}
         </p>
       </Section>
-      <Section title="持っていけるもの">
+      <Section title="持ち込める装備と道具">
         <p>
-          {ja`火とランタンを1つずつ、道具を${slots}つまで。
-              火はブロックの壊し方を、ランタンは灯りの保ち方を決める。
-              道具は1回の挑戦で使い切る。ただし油瓶、帰還の羽、身代わり人形は、使わずに戻れば残る。
-              大事な装備で深い階層に挑むときは、身代わり人形を持っていくと、失敗しても装備を失わずに済む。`}
+          {ja`火とランタンを1つずつ、道具を${slots}つまで持ち込める。
+              火は武器、ランタンは防具にあたり、種類ごとに性能が異なる。
+              道具は1回の挑戦で消費するが、油瓶、帰還の羽、身代わり人形は使用せずに拠点へ戻れば残る。
+              貴重な装備で深い階層に挑むときは、身代わり人形を持ち込むと失敗しても装備を失わない。`}
         </p>
       </Section>
-      <Section title="装備を鍛える">
+      <Section title="装備の強化">
         <p>
-          {ja`強化値(「+3」などの数)が同じ火が2つあれば、倉庫で鍛えられる。
-              片方を素材にし、光の欠片を払うと、もう片方の強化値が1つ上がる。種類は違ってもよい。ランタンも同じ。
-              残り火と古びたランタンは、失敗してもなくならず、光の欠片だけで鍛えられる。
-              ただし、最新のステージの目安より1つ上までしか鍛えられない。`}
+          {ja`強化値（「+3」など）が同じ火が2つあれば、倉庫で強化できる。
+              片方を素材として光の欠片とともに消費すると、もう片方の強化値が1上がる。
+              素材にする火の種類は問わない。ランタンも同様。
+              初期装備の残り火と古びたランタンは失敗しても失われず、光の欠片だけで強化できる。
+              ただし、強化できるのは最新のステージの推奨強化値+1まで。`}
         </p>
       </Section>
-      <Section title="行商人から買う">
+      <Section title="行商人">
         <p>
-          {ja`行商人は、最新のステージで見つかる装備と道具を売っている。
-              そのステージの深くまで進んだことがあるほど、強い装備が並ぶ。
-              品ぞろえは挑戦から戻るたびに入れ替わり、光の欠片を払えばその場でも入れ替えられる。
-              ほしい装備がなかなか見つからないときや、光の欠片が余ったときに買うとよい。`}
+          {ja`行商人は、最新のステージで手に入る装備と道具を販売している。
+              そのステージで突破した階層が深いほど強化値の高い装備が並ぶ。
+              品ぞろえは挑戦が終わるたびに入れ替わり、光の欠片を支払えばすぐに入れ替えることもできる。
+              欲しい装備が手に入らないときや、光の欠片が余っているときに利用するとよい。`}
         </p>
       </Section>
       <Section title="火勢">
         <p>
-          火が1つだけのときにブロックを32個壊すと、火勢が高まり、しばらくのあいだ火が分裂して増える。
+          火が1つだけのときにブロックを32個壊すと火勢が強まり、しばらくの間、火が分裂して増える。
         </p>
       </Section>
     </div>
@@ -180,7 +181,7 @@ const Unknown = () => (
       ？
     </span>
     <div>
-      <h3>まだ見ていない</h3>
+      <h3>未発見</h3>
     </div>
   </li>
 )
@@ -222,12 +223,12 @@ function Runs() {
       title="これまでの挑戦"
       note={
         totals.runs > 0
-          ? `合わせて${totals.runs}回、${duration(totals.ticks)}。壊したブロックは${totals.destroyed.toLocaleString('ja-JP')}個。`
+          ? `挑戦${totals.runs}回 / 累計${duration(totals.ticks)} / 壊したブロック${totals.destroyed.toLocaleString('ja-JP')}個`
           : undefined
       }
     >
       {runs.length === 0 ? (
-        <p className="empty">まだ一度も挑戦していない。</p>
+        <p className="empty">まだ挑戦の記録がない。</p>
       ) : (
         <ol className="runs">
           {runs.map((r) => (
@@ -282,7 +283,7 @@ function Settings() {
   }
   const restore = () => {
     const save = parseSave(pasted.current?.value ?? '')
-    if (!save) return setMessage('セーブデータとして読めませんでした。')
+    if (!save) return setMessage('セーブデータの形式が正しくありません。')
     store.update(() => save)
     setAsking(null)
     setMessage('セーブデータを読み込みました。')
@@ -291,7 +292,7 @@ function Settings() {
     <>
       <Section title="音と演出">
         <div className="setting">
-          <label htmlFor="volume">効果音の大きさ</label>
+          <label htmlFor="volume">効果音の音量</label>
           <input
             id="volume"
             type="range"
@@ -308,7 +309,7 @@ function Settings() {
           />
         </div>
         <div className="setting">
-          <label htmlFor="calm">画面の揺れと光</label>
+          <label htmlFor="calm">画面の揺れと光の演出</label>
           <select
             id="calm"
             value={String(settings.calm)}
@@ -325,8 +326,8 @@ function Settings() {
       <Section title="通知">
         <div className="setting">
           <label htmlFor="notify">
-            挑戦が終わったら知らせる
-            <small>このページをタブで開いたままにしているあいだだけ届きます。</small>
+            挑戦の終了を通知する
+            <small>通知は、このページをタブで開いている間のみ届きます。</small>
           </label>
           <input
             id="notify"
@@ -338,7 +339,7 @@ function Settings() {
       </Section>
       <Section
         title="セーブデータ"
-        note="進み具合は、このブラウザの中にだけ保存されます。別の端末へ移すときは、コピーして読み込んでください。"
+        note="セーブデータは、このブラウザにのみ保存されます。別の端末に移すときは、ここでコピーし、移行先の端末で読み込んでください。"
       >
         <div className="setting-actions">
           <Button onClick={() => void copy()}>コピーする</Button>
@@ -355,7 +356,7 @@ function Settings() {
       )}
       {asking === 'export' && (
         <Dialog title="セーブデータをコピーする" onClose={() => setAsking(null)}>
-          <p>自動でコピーできませんでした。下の文字をすべて選んで、コピーしてください。</p>
+          <p>自動でコピーできませんでした。下のテキストをすべて選択して、コピーしてください。</p>
           <textarea
             readOnly
             rows={6}
@@ -371,7 +372,7 @@ function Settings() {
       )}
       {asking === 'import' && (
         <Dialog title="セーブデータを読み込む" onClose={() => setAsking(null)}>
-          <p>コピーしたセーブデータを貼り付けてください。いまの進み具合は上書きされます。</p>
+          <p>コピーしたセーブデータを貼り付けてください。現在のセーブデータは上書きされます。</p>
           <textarea ref={pasted} rows={6} aria-label="セーブデータ" data-focus />
           <div className="dialog-actions">
             <Button onClick={() => setAsking(null)}>やめる</Button>
@@ -382,8 +383,8 @@ function Settings() {
         </Dialog>
       )}
       {asking === 'reset' && (
-        <Dialog title="最初からやり直しますか" onClose={() => setAsking(null)}>
-          <p>装備も道具も記録もすべて消え、元に戻せません。</p>
+        <Dialog title="最初からやり直しますか？" onClose={() => setAsking(null)}>
+          <p>装備、道具、記録がすべて削除されます。この操作は取り消せません。</p>
           <div className="dialog-actions">
             <Button data-focus onClick={() => setAsking(null)}>
               やめる
@@ -395,7 +396,7 @@ function Settings() {
                 go({ name: 'home' }, true)
               }}
             >
-              すべて消す
+              すべて削除する
             </Button>
           </div>
         </Dialog>

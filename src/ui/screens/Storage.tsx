@@ -54,8 +54,9 @@ export function Storage() {
         <div>
           <h1>倉庫</h1>
           <p>
-            {ja`強化値(「+3」などの数)が同じ火が2つあれば、片方を素材にし、光の欠片を払って、もう片方を鍛えられる。
-                ランタンも同じ。残り火と古びたランタンは、光の欠片だけで鍛えられる。`}
+            {ja`強化値（「+3」など）が同じ火が2つあれば、片方を素材として消費し、もう片方を強化できる。
+                ランタンも同様。強化には光の欠片も消費する。
+                残り火と古びたランタンは光の欠片だけで強化できる。`}
           </p>
         </div>
       </header>
@@ -99,7 +100,9 @@ export function Storage() {
       </Section>
       <Section title="道具">
         {tools.length === 0 ? (
-          <p className="empty">道具を持っていない。宝箱から見つかるほか、行商人からも買える。</p>
+          <p className="empty">
+            道具を持っていない。宝箱から手に入るほか、行商人からも購入できる。
+          </p>
         ) : (
           <ul className="tiles">
             {tools.map((id) => (
@@ -137,9 +140,9 @@ function Tile({
         <span className="tile-name">{name}</span>
         <span className="tile-meta">
           {plus !== null && <b className="plus">+{plus}</b>}
-          {n === Infinity ? <small>なくならない</small> : <span className="count">×{n}</span>}
+          {n === Infinity ? <small>初期装備</small> : <span className="count">×{n}</span>}
         </span>
-        {ready && <span className="tile-ready">鍛えられる</span>}
+        {ready && <span className="tile-ready">強化可能</span>}
       </button>
     </li>
   )
@@ -186,7 +189,7 @@ function Detail({
                 </Button>
                 <p>
                   <Cost n={gearScrap(item.plus)} />
-                  になる
+                  が手に入る
                 </p>
               </div>
             </div>
@@ -206,7 +209,7 @@ function Detail({
               </Button>
               <p>
                 <Cost n={toolScrap(save)} />
-                になる
+                が手に入る
               </p>
             </div>
           </div>
@@ -234,7 +237,8 @@ function Forging({
   if (materials.length === 0) {
     return (
       <p className="empty">
-        +{item.plus}の{noun}がもう1つあると、素材にして鍛えられる。種類は違ってもよい。
+        +{item.plus}の{noun}
+        がもう1つあれば、素材として消費して強化できる。種類は問わない。
       </p>
     )
   }
@@ -266,10 +270,10 @@ function Forging({
               onMove({ ...item, plus: item.plus + 1 })
             }}
           >
-            +{item.plus + 1}に鍛える
+            +{item.plus + 1}に強化する
           </Button>
           <p>
-            {material ? '素材1つと' : '素材を選ぶ。'}
+            {material ? '素材1つと' : '素材を選んでください。'}
             <Cost n={cost} short={save.stock.shards < cost} />
           </p>
         </div>
@@ -292,16 +296,14 @@ function Training({
     return (
       <p className="empty">
         {frontier(save).id === 'endless'
-          ? 'これ以上は鍛えられない。'
-          : 'いまはこれ以上鍛えられない。次のステージが開くと、また鍛えられる。'}
+          ? 'これ以上は強化できない。'
+          : '現在はこれ以上強化できない。次のステージが開くと上限が上がる。'}
       </p>
     )
   }
   return (
     <>
-      <p className="empty">
-        失敗してもなくならない。ステージを踏破すると、鍛えていなくても強化値が上がる。
-      </p>
+      <p className="empty">ステージを踏破すると、強化値が一定の値まで自動で上がる。</p>
       <div className="detail-actions">
         <div>
           <Button
@@ -312,7 +314,7 @@ function Training({
               onMove({ ...item, plus: item.plus + 1 })
             }}
           >
-            +{item.plus + 1}に鍛える
+            +{item.plus + 1}に強化する
           </Button>
           <p>
             <Cost n={cost} short={save.stock.shards < cost} />
@@ -335,8 +337,8 @@ function Stats({ item }: { item: LootItem }) {
     const f = FLAMES[item.id]
     return (
       <dl className="stats">
-        <Stat name="攻撃" value={flameAtk(item.id, item.plus).toFixed(1)} />
-        <Stat name="速さ" value={`毎秒${f.speed}マス`} />
+        <Stat name="攻撃力" value={flameAtk(item.id, item.plus).toFixed(1)} />
+        <Stat name="移動速度" value={`毎秒${f.speed}マス`} />
         <Stat name="大きさ" value={`直径${(f.radius * 2).toFixed(2)}マス`} />
       </dl>
     )
@@ -346,11 +348,9 @@ function Stats({ item }: { item: LootItem }) {
     return (
       <dl className="stats">
         <Stat name="容量" value={lanternCapacity(item.id, item.plus).toFixed(0)} />
-        {l.drain !== 1 && <Stat name="灯りの減り" value={change(l.drain)} />}
-        {l.contact !== 1 && (
-          <Stat name="茨、番人、爆風に触れて失う灯り" value={change(l.contact)} />
-        )}
-        {l.poison !== 1 && <Stat name="毒で失う灯り" value={change(l.poison)} />}
+        {l.drain !== 1 && <Stat name="灯りの減少速度" value={change(l.drain)} />}
+        {l.contact !== 1 && <Stat name="接触と爆風による灯りの減少" value={change(l.contact)} />}
+        {l.poison !== 1 && <Stat name="毒による灯りの減少" value={change(l.poison)} />}
       </dl>
     )
   }

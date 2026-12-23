@@ -91,14 +91,14 @@ export function Welcome() {
     <div className="welcome">
       <canvas ref={canvas} aria-hidden="true" />
       <div className="welcome-body">
-        <p className="welcome-kind">放置型ブロック崩しダンジョン</p>
+        <p className="welcome-kind">放置型ブロック崩しゲーム</p>
         <h1>
           <span data-yomi="ひ">灯</span>のゆくえ
         </h1>
         <p>
-          火を放てば、あとは見守るだけ。
+          火を送り出したら、あとは見守るだけ。
           <br />
-          ブラウザを閉じているあいだも、
+          ブラウザを閉じている間も、
           <br />
           火は暗いダンジョンを降りていく。
         </p>

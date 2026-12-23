@@ -33,7 +33,7 @@ export function App() {
 
   // 別のタブを見ていても、終わったことに気づけるようにする
   useEffect(() => {
-    document.title = `${runDone ? '挑戦が終わった | ' : ''}灯のゆくえ`
+    document.title = `${runDone ? '挑戦終了 | ' : ''}灯のゆくえ`
   }, [runDone])
 
   useEffect(() => {
@@ -67,13 +67,13 @@ export function App() {
         {store.recovered !== 'none' && route.name === 'home' && (
           <p className="notice">
             {store.recovered === 'backup'
-              ? 'セーブデータが壊れていたので、前回の控えから続きを始めました。'
-              : 'セーブデータを読めなかったので、最初から始めました。'}
+              ? 'セーブデータが破損していたため、バックアップから復元しました。'
+              : 'セーブデータを読み込めなかったため、最初から開始しました。'}
           </p>
         )}
         {refunded && (
           <p className="notice">
-            ゲームが更新されたので、進行中の挑戦を取り消し、持っていったものをすべて倉庫へ戻しました。
+            ゲームが更新されたため、進行中の挑戦を取り消し、持ち込んだ装備と道具をすべて倉庫に戻しました。
           </p>
         )}
         {route.name === 'run' && result ? (
@@ -101,10 +101,10 @@ export function App() {
 function Away() {
   return (
     <main className="away">
-      <h1>別のタブで遊んでいます</h1>
-      <p>進み具合が食い違わないように、あとから開いたタブだけで遊べます。</p>
+      <h1>別のタブでプレイ中です</h1>
+      <p>セーブデータの競合を防ぐため、最後に開いたタブでのみプレイできます。</p>
       <Button kind="main" onClick={() => location.reload()}>
-        このタブで遊ぶ
+        このタブでプレイする
       </Button>
     </main>
   )
@@ -172,8 +172,8 @@ function useRunDone(run: ActiveRun | null): boolean {
 
 function announce(run: ActiveRun): void {
   try {
-    const n = new Notification('挑戦が終わった', {
-      body: `${STAGES[run.cfg.stage].name}の結果を見届けよう。`,
+    const n = new Notification('挑戦が終わりました', {
+      body: `${STAGES[run.cfg.stage].name}の結果を確認できます。`,
       tag: 'tomoshibi-run',
     })
     n.addEventListener('click', () => {
@@ -182,7 +182,7 @@ function announce(run: ActiveRun): void {
     })
   } catch (e) {
     // Android の Chrome のように、ページから直接は通知を出せない環境がある
-    console.warn('通知を出せませんでした', e)
+    console.warn('通知を表示できませんでした', e)
   }
 }
 

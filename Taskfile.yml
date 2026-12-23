@@ -15,15 +15,15 @@ tasks:
     cmds: ['pnpm dev {{.CLI_ARGS}}']
 
   dev:lan:
-    desc: 同じ Wi-Fi にあるスマホから開けるように、開発サーバーを起動する
+    desc: 同じ Wi-Fi のスマートフォンからも接続できるように、開発サーバーを起動する
     cmds: [pnpm dev --host]
 
   build:
-    desc: 静的ファイルを dist/ に書き出す
+    desc: 静的ファイルを dist/ に出力する
     cmds: [pnpm build]
 
   preview:
-    desc: dist/ の内容をローカルで配信する
+    desc: dist/ をローカルで配信する
     deps: [build]
     cmds: ['pnpm preview {{.CLI_ARGS}}']
 
@@ -32,11 +32,11 @@ tasks:
     cmds: ['pnpm test {{.CLI_ARGS}}']
 
   format:
-    desc: コードを整形する
+    desc: コードをフォーマットする
     cmds: [pnpm format]
 
   check:
-    desc: 整形、静的解析、型、テスト、ビルドをまとめて確かめる
+    desc: フォーマット、lint、型チェック、テスト、ビルドをまとめて実行する
     cmds:
       - pnpm format:check
       - pnpm lint
@@ -45,13 +45,13 @@ tasks:
       - pnpm build
 
   balance:bot:
-    desc: 最初から最後まで自動で遊び、ステージごとの挑戦回数と時間を測る
+    desc: ゲーム全体を自動プレイし、ステージごとの挑戦回数と所要時間を計測する
     cmds: ['node scripts/bot.ts {{.CLI_ARGS}}']
 
   balance:tune:
-    desc: 所要時間と難しさが目標に合うように、ステージの調整値を求める
+    desc: 所要時間と難易度が目標値に近づくように、ステージの調整値を求める
     cmds: ['node scripts/tune.ts {{.CLI_ARGS}}']
 
   balance:builds:
-    desc: 装備の組み合わせごとに、突破に必要な強さを比べる
+    desc: 装備と道具の組み合わせごとに、突破に必要な強化値を比較する
     cmds: ['node scripts/builds.ts {{.CLI_ARGS}}']

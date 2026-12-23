@@ -490,7 +490,7 @@ if (!isMainThread && workerData?.bot) {
         }),
     ),
   )
-  console.log(`${mode === 'wise' ? '相性を知っている人' : '相性を知らない人'} ${people}人`)
+  console.log(`相性を考慮${mode === 'wise' ? 'する' : 'しない'} Bot、${people}回`)
   for (const [i, s] of STAGE_LIST.slice(from - 1, last).entries()) {
     const mine = logs.map((l) => l[i]).filter((l) => l !== undefined)
     if (mine.length === 0) break
@@ -505,13 +505,13 @@ if (!isMainThread && workerData?.bot) {
     const quit = mine.filter((l) => !l.cleared).length
     const worst = mine.toSorted((a, b) => b.tries - a.tries)[0]!
     console.log(
-      `${s.name.padEnd(8, '　')} 挑戦${mean(tries).toFixed(1).padStart(5)}回 (${at(0.1)}〜${at(0.5)}〜${at(0.9)}、最多は${worst.who}番の${worst.tries}回) 失敗${mean(mine.map((l) => l.fails)).toFixed(1)}回 ${mean(
+      `${s.name.padEnd(8, '　')} 挑戦${mean(tries).toFixed(1).padStart(5)}回 (P10 ${at(0.1)}、中央値 ${at(0.5)}、P90 ${at(0.9)}、最多は${worst.who}番の${worst.tries}回) 失敗${mean(mine.map((l) => l.fails)).toFixed(1)}回 ${mean(
         mine.map((l) => l.hours),
       )
         .toFixed(1)
         .padStart(
           5,
-        )}時間 ${quit > 0 ? `${GIVE_UP}回挑んでもクリアできず${quit}人` : ''} ${top.map(([k, n]) => `${k}×${n}`).join(' ')}`,
+        )}時間 ${quit > 0 ? `${GIVE_UP}回挑戦しても踏破できず: ${quit}回` : ''} ${top.map(([k, n]) => `${k}×${n}`).join(' ')}`,
     )
   }
 }

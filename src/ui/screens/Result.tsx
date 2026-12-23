@@ -26,21 +26,21 @@ export function Result({ result }: { result: RunResult }) {
       </header>
       {s.unlocked && (
         <p className="unlock">
-          次のステージが開いた。<b>{STAGES[s.unlocked].name}</b>に挑めるようになった。
+          次のステージが開いた。<b>{STAGES[s.unlocked].name}</b>に挑戦できる。
         </p>
       )}
       <div className="result-grid">
         {s.bonus.length > 0 && (
-          <Section title={s.unlocked ? '踏破の報酬' : 'はじめての生還の報酬'}>
+          <Section title={s.unlocked ? '初回踏破報酬' : '初回生還報酬'}>
             <ItemList items={s.bonus} />
           </Section>
         )}
         {survived ? (
-          <Section title="持ち帰ったもの">
+          <Section title="持ち帰った戦利品">
             {s.gained.length > 0 ? (
               <ItemList items={s.gained} />
             ) : (
-              <p className="empty">持ち帰るものは、何もなかった。</p>
+              <p className="empty">戦利品はなかった。</p>
             )}
           </Section>
         ) : (
@@ -48,23 +48,23 @@ export function Result({ result }: { result: RunResult }) {
             {s.lost.length > 0 ? (
               <ItemList items={s.lost} />
             ) : (
-              <p className="empty">装備は失わず、拾ったものもなかった。</p>
+              <p className="empty">装備は失わず、戦利品もなかった。</p>
             )}
           </Section>
         )}
         {s.kept.length > 0 && (
-          <Section title="倉庫へ戻ったもの">
+          <Section title="倉庫に戻った装備と道具">
             <ItemList items={s.kept} />
           </Section>
         )}
         <Section
           title="階層ごとの記録"
-          note="帯の長さは、その階層で失った灯りの量。"
+          note="バーの長さはその階層での灯りの減少量を表す。"
           className="wide"
         >
           <FloorChart sim={sim} />
         </Section>
-        <Section title="気づいたこと" className="wide">
+        <Section title="挑戦の振り返り" className="wide">
           <ul className="hints">
             {findings(sim).map((h) => (
               <li key={h}>{h}</li>
@@ -75,7 +75,7 @@ export function Result({ result }: { result: RunResult }) {
       <div className="result-actions">
         <Button onClick={() => leave('home')}>拠点へ戻る</Button>
         <Button kind="main" onClick={() => leave('stage')}>
-          もう一度準備する
+          もう一度挑戦する
         </Button>
       </div>
     </div>
@@ -85,12 +85,12 @@ export function Result({ result }: { result: RunResult }) {
 function summary(sim: Sim, s: Settlement): string {
   if (s.outcome === 'success') {
     return sim.floor === sim.stage.floors
-      ? `${sim.stage.name}の最後の階層を突破した。`
+      ? `${sim.stage.name}の最終階層を突破した。`
       : `${sim.floor}層まで突破し、灯りを${percent(sim.lightRatio)}残して生還した。`
   }
   if (s.outcome === 'escape') return `${sim.floor}層で帰還の羽を使い、脱出した。`
   if (s.outcome === 'retire') return `${sim.floor}層でリタイアした。`
-  return `${sim.floor}層を${Math.floor(sim.progress * 99)}%まで進めたところだった。`
+  return `${sim.floor}層を${Math.floor(sim.progress * 99)}%まで進めたところで灯りが尽きた。`
 }
 
 const lossOf = (f: FloorStats, cap: number) => LOSS_CAUSES.map((c) => [c, f.lost[c] / cap] as const)
@@ -154,20 +154,20 @@ function findings(sim: Sim): string[] {
   const worst = LOSS_CAUSES.filter((c) => c !== 'time').toSorted((a, b) => lost[b] - lost[a])[0]!
   if (lost[worst] / total > 0.12) {
     out.push(
-      `失った灯りの${percent(lost[worst] / total)}は、${CAUSE_NAME[worst]}によるものだった。`,
+      `灯りの減少量の${percent(lost[worst] / total)}は、${CAUSE_NAME[worst]}によるものだった。`,
     )
   } else {
-    out.push('失った灯りのほとんどは、時間によるものだった。')
+    out.push('灯りの減少は、ほとんどが時間経過によるものだった。')
   }
   if (deflected / Math.max(1, hits) > 0.1) {
-    out.push(`攻撃の${percent(deflected / hits)}が、装甲に弾かれていた。`)
+    out.push(`攻撃の${percent(deflected / hits)}が装甲に弾かれた。`)
   }
   const slow = sim.history.toSorted((a, b) => b.ticks - a.ticks)[0]
   if (slow && sim.history.length > 1) {
-    out.push(`いちばん時間がかかったのは${slow.floor}層で、${duration(slow.ticks)}だった。`)
+    out.push(`最も時間がかかったのは${slow.floor}層で、${duration(slow.ticks)}だった。`)
   }
   const peak = Math.max(...sim.history.map((f) => f.peakBalls))
-  if (peak >= 8) out.push(`火は、いちばん多いときで${peak}個に増えていた。`)
-  if (sim.spent.includes('oil')) out.push('油瓶の油が注がれ、灯りが回復していた。')
+  if (peak >= 8) out.push(`火は最大で${peak}個まで増えた。`)
+  if (sim.spent.includes('oil')) out.push('油瓶を使い、灯りを回復した。')
   return out
 }

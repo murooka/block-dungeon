@@ -81,9 +81,9 @@ export function Prepare({ id }: { id: StageId }) {
       </header>
       {save.totals.runs === 0 && (
         <p className="notice">
-          {ja`はじめての挑戦は、浅い階層を目標にするのがおすすめ。出発したら操作はいらない。
-              火がひとりでに跳ね回り、ブロックを壊していく。
-              目標の階層を突破すれば、拾ったものを持ち帰れる。その前に灯りが尽きると、すべて失う。`}
+          {ja`初めての挑戦では、浅い階層を目標にするのがおすすめ。
+              出発すると火が自動で跳ね回り、ブロックを壊していく。操作は必要ない。
+              目標の階層を突破すれば戦利品を持ち帰れるが、その前に灯りが尽きるとすべて失う。`}
         </p>
       )}
       <div className="prepare-grid">
@@ -94,21 +94,21 @@ export function Prepare({ id }: { id: StageId }) {
         />
         <div className="prepare-side">
           <Section
-            title="持っていくもの"
-            note={`目安は、${suited === stage.floors ? '最後の階層' : `${suited}層あたり`}に挑むときにほしい強化値。`}
+            title="持ち込む装備と道具"
+            note={`推奨強化値は${suited === stage.floors ? '最終階層' : `${suited}層付近`}に挑む際の基準。`}
           >
             <div className="slots">
               <Slot
                 label="火"
-                hint="ブロックの壊し方"
+                hint="武器"
                 item={{ type: 'flame', ...plan.flame }}
                 need={stage.power}
-                stat={`攻撃 ${flameAtk(plan.flame.id, plan.flame.plus).toFixed(0)}`}
+                stat={`攻撃力 ${flameAtk(plan.flame.id, plan.flame.plus).toFixed(0)}`}
                 onClick={() => setPicking('flame')}
               />
               <Slot
                 label="ランタン"
-                hint="灯りの保ち方"
+                hint="防具"
                 item={{ type: 'lantern', ...plan.lantern }}
                 need={stage.power}
                 stat={`容量 ${lanternCapacity(plan.lantern.id, plan.lantern.plus).toFixed(0)}`}
@@ -119,10 +119,10 @@ export function Prepare({ id }: { id: StageId }) {
           </Section>
           <p className="risk">
             {!keepsGear(plan)
-              ? '灯りが尽きると、持っていったものも、拾ったものもすべて失う。'
+              ? '灯りが尽きると、持ち込んだ装備と道具、戦利品をすべて失う。'
               : plan.tools.length > 0
-                ? '灯りが尽きても装備は残るが、道具と拾ったものはすべて失う。'
-                : '灯りが尽きると、拾ったものはすべて失う。残り火と古びたランタンはなくならない。'}
+                ? '灯りが尽きても装備は失わないが、道具と戦利品はすべて失う。'
+                : '灯りが尽きると、戦利品をすべて失う。残り火と古びたランタンは失われない。'}
           </p>
           <div className="depart">
             <Forecast target={plan.target} floors={stageRecord(save, id).floors} />
@@ -154,8 +154,8 @@ function FloorPicker({
     stage.id === 'endless' ? Math.min(stage.floors, Math.max(10, best + 6)) : stage.floors
   return (
     <Section
-      title="どこまで進むか"
-      note="目標の階層を突破すると、拾ったものを持ち帰れる。目標の階層では、深さに見合った装備が必ず1つ見つかる。"
+      title="目標の階層"
+      note="目標の階層を突破すると生還し、戦利品を持ち帰れる。深さに応じた装備も必ず1つ手に入る。"
     >
       <div className="floors" role="radiogroup" aria-label="目標の階層">
         {Array.from({ length: shown }, (_, i) => i + 1).map((n) => (
@@ -186,7 +186,7 @@ const HIDDEN_KINDS: number[] = [B.empty, B.wall, B.boss, B.chest, B.crystal, B.m
 
 function FloorFacts({ record, last }: { record: FloorRecord | undefined; last: boolean }) {
   if (!record) {
-    return <span className="floor-unknown">{last ? '最後の階層' : 'まだ見ていない'}</span>
+    return <span className="floor-unknown">{last ? '最終階層' : '未到達'}</span>
   }
   const kinds = BLOCKS.filter((b) => record.kinds & (1 << b.id) && !HIDDEN_KINDS.includes(b.id))
   const average = averageTicks(record)
@@ -204,7 +204,7 @@ function FloorFacts({ record, last }: { record: FloorRecord | undefined; last: b
         ))}
       </span>
       <span className="floor-facts">
-        <span>{average === null ? '突破したことがない' : `約${duration(average)}`}</span>
+        <span>{average === null ? '未突破' : `平均${duration(average)}`}</span>
         <span className="floor-loss">
           灯り −{percent(total)}
           {share > 0.05 && (
@@ -240,8 +240,7 @@ function Slot({
         {label}
         <small>{hint}</small>
         <span className="fit" data-gap={Math.max(-2, Math.min(0, gap))}>
-          目安+{need}
-          {gap >= 0 ? 'に届いている' : gap === -1 ? 'に少し足りない' : 'には遠い'}
+          推奨強化値 +{need}：{gap >= 0 ? '達成' : gap === -1 ? 'やや不足' : '不足'}
         </span>
       </span>
       <ItemLine item={item}>
@@ -264,7 +263,7 @@ function ToolSlots({
   return (
     <div className="slot tool-slots">
       <span className="slot-label">
-        道具<small>{slots}つまで。1回の挑戦で使い切る</small>
+        道具<small>{slots}つまで。1回の挑戦で消費する</small>
       </span>
       <div>
         {Array.from({ length: slots }, (_, i) => {
@@ -310,10 +309,10 @@ function Forecast({ target, floors }: { target: number; floors: readonly FloorRe
     <p className="forecast">
       <UiIcon name="clock" />
       {known === 0
-        ? '突破するまで、かかる時間は分からない'
+        ? '予想時間：突破記録がないため不明'
         : unknown === 0
-          ? `見込みは約${duration(known)}`
-          : `見込みは約${duration(known)}と、突破したことのない${unknown}層ぶん`}
+          ? `予想時間：約${duration(known)}`
+          : `予想時間：約${duration(known)}＋未突破の${unknown}層分`}
     </p>
   )
 }
@@ -351,7 +350,7 @@ function Picker({
               item={{ type: 'flame', id: f.id, plus: f.plus }}
               n={f.n}
               on={plan.flame.id === f.id && plan.flame.plus === f.plus}
-              stats={`攻撃 ${flameAtk(f.id, f.plus).toFixed(0)} / 速さ ${FLAMES[f.id].speed}`}
+              stats={`攻撃力 ${flameAtk(f.id, f.plus).toFixed(0)} / 移動速度 ${FLAMES[f.id].speed}`}
               onClick={() => choose({ ...plan, flame: { id: f.id, plus: f.plus } })}
             />
           ))}
@@ -393,7 +392,7 @@ function Picker({
   return (
     <Dialog title="道具を選ぶ" onClose={onClose}>
       {own.length === 0 ? (
-        <p className="empty">道具を持っていない。宝箱から見つかるほか、行商人からも買える。</p>
+        <p className="empty">道具を持っていない。宝箱から手に入るほか、行商人からも購入できる。</p>
       ) : (
         <ul className="options">
           {own.map((id) => (
@@ -409,7 +408,7 @@ function Picker({
       )}
       {current && (
         <Button kind="quiet" onClick={() => put(null)}>
-          何も持っていかない
+          道具を外す
         </Button>
       )}
     </Dialog>
@@ -438,7 +437,7 @@ function Option({
         onClick={onClick}
       >
         <ItemLine item={item}>
-          <span className="count">{n === Infinity ? 'なくならない' : `×${n}`}</span>
+          <span className="count">{n === Infinity ? '初期装備' : `×${n}`}</span>
         </ItemLine>
         <span className="option-desc">{itemDesc(item)}</span>
         {stats && <span className="option-stats">{stats}</span>}

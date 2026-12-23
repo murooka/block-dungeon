@@ -26,5 +26,5 @@ for (const s of STAGE_LIST.filter((t) => t.id !== 'endless')) {
     )
     parts.push(`+${gear}: ${reach.join(' ')} (${mean(runs.map((r) => r.minutes)).toFixed(0)}分)`)
   }
-  console.log(`${s.name.padEnd(8, '　')} 目安+${s.power}  ${parts.join('  |  ')}`)
+  console.log(`${s.name.padEnd(8, '　')} 推奨強化値+${s.power}  ${parts.join('  |  ')}`)
 }

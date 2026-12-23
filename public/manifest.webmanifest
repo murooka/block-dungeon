@@ -1,7 +1,7 @@
 {
   "name": "灯のゆくえ",
   "short_name": "灯のゆくえ",
-  "description": "火を放てば、あとは見守るだけの、放置型ブロック崩しダンジョン",
+  "description": "火を送り出したら、あとは見守るだけ。ブラウザを閉じている間も挑戦が進む、放置型のブロック崩しゲーム。",
   "lang": "ja",
   "start_url": ".",
   "display": "standalone",

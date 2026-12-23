@@ -26,7 +26,7 @@ const jobs: Job[] = stages.flatMap((s) =>
 )
 const results = await simulate(jobs)
 for (const s of stages) {
-  console.log(`\n${s.no}. ${s.name} 目安+${s.power}`)
+  console.log(`\n${s.no}. ${s.name} 推奨強化値+${s.power}`)
   const rows = FLAME_IDS.map((id) => {
     const mine = results.filter(
       (_, i) => jobs[i]!.cfg.stage === s.id && jobs[i]!.cfg.flame.id === id,
@@ -43,7 +43,7 @@ for (const s of stages) {
   })
   for (const r of rows.toSorted((a, b) => a.total - b.total)) {
     console.log(
-      `${r.id.padEnd(9)}${r.total.toFixed(0).padStart(4)}分 ${r.floors.map((m) => m.toFixed(1).padStart(5)).join('')}${r.stuck ? ` 終わらない層 ${r.stuck}` : ''}`,
+      `${r.id.padEnd(9)}${r.total.toFixed(0).padStart(4)}分 ${r.floors.map((m) => m.toFixed(1).padStart(5)).join('')}${r.stuck ? ` 途中で停滞した試行 ${r.stuck}回` : ''}`,
     )
   }
 }

@@ -1,8 +1,8 @@
 import { globSync, readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 
-/** 辞書の表から読んだ、使わない言葉と、代わりに使う言葉 */
-const rules = readFileSync('docs/dictionary.md', 'utf8')
+/** 用語集の表から読み取った、使用しない表現と、代わりに使用する用語 */
+const rules = readFileSync('docs/glossary.md', 'utf8')
   .split('\n')
   .filter((line) => line.startsWith('|'))
   .flatMap((line) => {
@@ -13,7 +13,7 @@ const rules = readFileSync('docs/dictionary.md', 'utf8')
     }))
   })
 
-/** 使わない言葉が入っている行を、代わりに使う言葉と一緒に返す */
+/** 使用しない表現を含む行を、代わりに使用する用語とともに返す */
 const misused = (text: string) =>
   text.split('\n').flatMap((line, i) =>
     rules.flatMap(({ use, avoid }) => {
@@ -22,7 +22,7 @@ const misused = (text: string) =>
     }),
   )
 
-/** 行の番号を変えずに、コメントを取り除く */
+/** 行番号を変えずに、コメントを取り除く */
 const withoutComments = (code: string) =>
   code.replaceAll(/\/\*[\s\S]*?\*\/|\/\/.*/g, (comment) => comment.replaceAll(/.+/g, ''))
 
@@ -35,14 +35,17 @@ it.for([
   { text: '階層を突破し、3層に入った', use: [] },
   { text: '灯りが少し戻る', use: ['回復する'] },
   { text: '灯りが尽きる前に、拠点へ戻る', use: [] },
-])('「$text」で、代わりに使う言葉は $use', ({ text, use }) => {
+  { text: '目安の強化値', use: ['推奨強化値'] },
+  { text: '耐久が高く、軽い攻撃を弾く', use: ['威力', '耐久値'] },
+  { text: '耐久値が高く、威力の低い攻撃を弾く', use: [] },
+])('「$text」の代わりに使用する用語は $use', ({ text, use }) => {
   // Act
   const found = misused(text)
   // Assert
   expect(found.map((m) => m.use)).toEqual(use)
 })
 
-it('画面とドキュメントの文章に、辞書の「使わない言葉」がない', () => {
+it('ゲーム画面とドキュメントの文章に、用語集の「使用しない表現」がない', () => {
   // Arrange
   const code = globSync('src/{core,game,ui}/**/*.{ts,tsx}').filter((f) => !f.endsWith('.test.ts'))
   const pages = ['index.html', 'public/manifest.webmanifest', 'README.md', 'docs/game-design.md']
@@ -52,7 +55,7 @@ it('画面とドキュメントの文章に、辞書の「使わない言葉」�
   ]
   // Act
   const found = texts.flatMap(({ file, text }) =>
-    misused(text).map((m) => `${file}:${m.line} 「${m.word}」は使わず、「${m.use}」と書く`),
+    misused(text).map((m) => `${file}:${m.line} 「${m.word}」ではなく「${m.use}」を使用する`),
   )
   // Assert
   expect(found).toEqual([])

@@ -92,7 +92,7 @@ export class Renderer {
       stencil: false,
       powerPreference: 'high-performance',
     })
-    if (!gl) throw new Error('このブラウザでは WebGL2 を使えません')
+    if (!gl) throw new Error('このブラウザでは WebGL2 を利用できません。')
     this.gl = gl
     this.format = pickFormat(gl)
     const quadBuffer = gl.createBuffer()!

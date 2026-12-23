@@ -92,18 +92,19 @@ export interface Plan {
 /** 出発できない理由。出発できるなら null */
 export function planProblem(save: Save, plan: Plan): string | null {
   const stage = STAGES[plan.stage]
-  if (save.run) return 'すでに挑戦中'
-  if (!isOpen(save, plan.stage)) return 'まだ挑めないステージ'
-  if (plan.target < 1 || plan.target > stage.floors) return '目標の階層が範囲の外'
-  if (plan.tools.length > toolSlots(save)) return '道具が多すぎる'
-  if (new Set(plan.tools).size !== plan.tools.length) return '同じ道具は1つしか持っていけない'
-  if (plan.tools.some((t) => (save.stock.tools[t] ?? 0) < 1)) return '持っていない道具がある'
+  if (save.run) return '別の挑戦が進行中'
+  if (!isOpen(save, plan.stage)) return 'まだ挑戦できないステージ'
+  if (plan.target < 1 || plan.target > stage.floors) return '目標の階層が範囲外'
+  if (plan.tools.length > toolSlots(save)) return '持ち込める道具の数を超えている'
+  if (new Set(plan.tools).size !== plan.tools.length) return '同じ道具は1つしか持ち込めない'
+  if (plan.tools.some((t) => (save.stock.tools[t] ?? 0) < 1))
+    return '持っていない道具が含まれている'
   for (const kind of ['flame', 'lantern'] as const) {
     const gear: Gear<string> = plan[kind]
     if (isStarter(kind, gear.id)) {
-      if (gear.plus !== starterPlus(save, kind)) return '装備の強化値が違う'
+      if (gear.plus !== starterPlus(save, kind)) return '初期装備の強化値が一致しない'
     } else if (gearCount(save.stock, kind, gear.id, gear.plus) < 1) {
-      return '持っていない装備がある'
+      return '持っていない装備が含まれている'
     }
   }
   return null
@@ -291,7 +292,7 @@ export function forge(
   material: string,
 ): Save {
   const usable = forgeMaterials(save, kind, id, plus).some((s) => s.id === material)
-  if (!usable || !canForge(save, kind, id, plus)) throw new Error('鍛えられません')
+  if (!usable || !canForge(save, kind, id, plus)) throw new Error('強化できません')
   let stock = stockGear(save.stock, kind, id, plus, -1)
   stock = stockGear(stock, kind, material, plus, -1)
   stock = stockGear(stock, kind, id, plus + 1, 1)
@@ -313,7 +314,7 @@ export const bestPlus = (save: Save, kind: GearKind): number =>
 
 /** 欠片を使って、なくならない初期装備の強化値を 1 上げる */
 export function train(save: Save, kind: GearKind): Save {
-  if (!canTrain(save, kind)) throw new Error('鍛えられません')
+  if (!canTrain(save, kind)) throw new Error('強化できません')
   const plus = starterPlus(save, kind)
   return {
     ...save,
@@ -338,7 +339,7 @@ export function scrapTool(save: Save, id: ToolId): Save {
 
 export function buy(save: Save, index: number): Save {
   const goods = save.merchant[index]
-  if (!goods || goods.sold || save.stock.shards < goods.price) throw new Error('買えません')
+  if (!goods || goods.sold || save.stock.shards < goods.price) throw new Error('購入できません')
   const paid: Save = {
     ...save,
     stock: { ...save.stock, shards: save.stock.shards - goods.price },

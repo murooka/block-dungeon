@@ -131,7 +131,7 @@ export const itemDesc = (item: LootItem): string => {
   if (item.type === 'flame') return FLAMES[item.id].desc
   if (item.type === 'lantern') return LANTERNS[item.id].desc
   if (item.type === 'tool') return TOOLS[item.id].desc
-  return '装備を鍛えたり、行商人から装備や道具を買ったりするのに使う。'
+  return '装備の強化や行商人からの購入に使う。'
 }
 
 /** 装備や道具を 1 行で表す */

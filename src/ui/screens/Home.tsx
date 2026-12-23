@@ -35,13 +35,13 @@ function RunCard({ run, done }: { run: ActiveRun; done: boolean }) {
   return (
     <section className="run-card" aria-label="進行中の挑戦">
       <div>
-        <h2>{done ? '挑戦が終わった' : '挑戦中'}</h2>
+        <h2>{done ? '挑戦終了' : '挑戦中'}</h2>
         <p>
-          {stage.name} 目標{run.cfg.target}層 / 出発から{duration(realTick(run, Date.now()))}
+          {stage.name} 目標{run.cfg.target}層 / 経過時間 {duration(realTick(run, Date.now()))}
         </p>
       </div>
       <Button kind="main" onClick={() => go({ name: 'run' })}>
-        {done ? '結果を見届ける' : '様子を見る'}
+        {done ? '結果を見る' : '観戦する'}
       </Button>
     </section>
   )
@@ -60,9 +60,9 @@ function StageBand({ stage, current }: { stage: StageDef; current: boolean }) {
           <div className="band-text">
             <h3>
               <UiIcon name="lock" />
-              まだ見えない
+              未開放
             </h3>
-            <p>上のステージの最後の階層を突破すると、次のステージが開く。</p>
+            <p>1つ前のステージの最終階層を突破すると開く。</p>
           </div>
         </div>
       </li>

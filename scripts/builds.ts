@@ -66,7 +66,7 @@ if (process.argv[1]?.endsWith('builds.ts')) {
     process.exit()
   }
   for (const s of stages) {
-    console.log(`\n${s.no}. ${s.name} 目安+${s.power}`)
+    console.log(`\n${s.no}. ${s.name} 推奨強化値+${s.power}`)
     if (mode === 'matrix') {
       const tools = (rest[0]?.split(',').filter(Boolean) ?? []) as ToolId[]
       const builds = FLAME_IDS.flatMap((flame) =>
