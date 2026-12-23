@@ -48,7 +48,7 @@ export function Result({ result }: { result: RunResult }) {
             {s.lost.length > 0 ? (
               <ItemList items={s.lost} />
             ) : (
-              <p className="empty">失うものは、何もなかった。</p>
+              <p className="empty">装備は失わず、拾ったものもなかった。</p>
             )}
           </Section>
         )}

@@ -26,7 +26,7 @@ const list: BossDef[] = [
   {
     id: 'rock',
     name: '岩面の番人',
-    desc: '天井を崩し、周りを岩で埋めていく。',
+    desc: '天井を崩し、空いた場所を土と岩で埋めていく。',
     hp: 2600,
     armor: 0,
     contact: 0,
@@ -44,7 +44,7 @@ const list: BossDef[] = [
   {
     id: 'root',
     name: '樹面の番人',
-    desc: '周りの蔦から力を吸い、傷を癒やす。蔦が多いほど癒える。',
+    desc: '蔦を生やし、その力を吸って傷を癒やす。残っている蔦が多いほど、速く癒える。',
     hp: 2100,
     armor: 0,
     contact: 0,
@@ -53,7 +53,7 @@ const list: BossDef[] = [
   {
     id: 'thorn',
     name: '茨面の番人',
-    desc: '触れるたびに灯りを奪い、茨を撒き散らす。',
+    desc: '触れると灯りを奪う。ときどき茨を撒き散らす。',
     hp: 2600,
     armor: 0,
     contact: 0.9,
@@ -71,7 +71,7 @@ const list: BossDef[] = [
   {
     id: 'frost',
     name: '氷面の番人',
-    desc: '冷気ですべての火を遅くし、氷で身を固める。',
+    desc: '冷気ですべての火を遅くし、あちこちに氷を張る。',
     hp: 1750,
     armor: 0,
     contact: 0,
@@ -98,7 +98,7 @@ const list: BossDef[] = [
   {
     id: 'eater',
     name: '光喰い',
-    desc: 'そこにいるだけで、灯りを奪い続ける。傷つくほど、番人たちの力を次々に使う。',
+    desc: 'そこにいるだけで灯りを奪い、触れるとさらに奪う。ほかの番人の力も使い、傷つくにつれて、使う力が変わる。',
     hp: 4200,
     armor: 3,
     contact: 0.4,

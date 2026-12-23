@@ -136,12 +136,16 @@ export function refund(save: Save): Save {
   ])
 }
 
-function returnedGear(cfg: RunConfig): LootItem[] {
+function returnedGear(plan: Plan): LootItem[] {
   const items: LootItem[] = []
-  if (!isStarter('flame', cfg.flame.id)) items.push({ type: 'flame', ...cfg.flame })
-  if (!isStarter('lantern', cfg.lantern.id)) items.push({ type: 'lantern', ...cfg.lantern })
+  if (!isStarter('flame', plan.flame.id)) items.push({ type: 'flame', ...plan.flame })
+  if (!isStarter('lantern', plan.lantern.id)) items.push({ type: 'lantern', ...plan.lantern })
   return items
 }
+
+/** 失敗しても装備を失わない構成か。道具と拾ったものは、それでも失う。 */
+export const keepsGear = (plan: Plan): boolean =>
+  plan.tools.includes('doll') || returnedGear(plan).length === 0
 
 /** 挑戦の結末。結果画面に出す。 */
 export interface Settlement {
@@ -178,7 +182,7 @@ export function settle(
   const gained =
     outcome === 'success' ? loot : outcome === 'escape' ? loot.filter((_, i) => i % 2 === 0) : []
   const gear = returnedGear(cfg)
-  const saved = survived || cfg.tools.includes('doll')
+  const saved = survived || keepsGear(cfg)
   const unspent = cfg.tools.filter((t) => TOOLS[t].oneshot && !sim.spent.includes(t))
   const kept: LootItem[] = [
     ...(saved ? gear : []),

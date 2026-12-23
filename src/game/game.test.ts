@@ -12,6 +12,7 @@ import {
   forgeMaterials,
   gainItems,
   gearCount,
+  keepsGear,
   type Plan,
   planProblem,
   refund,
@@ -146,6 +147,27 @@ describe('精算', () => {
     expect(gearCount(save.stock, 'lantern', 'iron', 0)).toBe(1)
     expect(gearCount(save.stock, 'flame', 'gale', 0)).toBe(0)
     expect(save.stock.tools.doll).toBe(0)
+  })
+
+  it.for([
+    { gear: '残り火と古びたランタン', plan: starter, keeps: true },
+    { gear: '拾った火とランタン', plan: equipped, keeps: false },
+    {
+      gear: '拾った火と古びたランタン',
+      plan: { ...equipped, lantern: starter.lantern },
+      keeps: false,
+    },
+    {
+      gear: '拾った火とランタンと身代わり人形',
+      plan: { ...equipped, tools: ['doll'] satisfies Plan['tools'] },
+      keeps: true,
+    },
+  ])('$gear を持っていくとき、失敗しても装備を失わない: $keeps', ({ plan, keeps }) => {
+    // Act
+    const actual = keepsGear(plan)
+
+    // Assert
+    expect(actual).toBe(keeps)
   })
 
   it('帰還の羽で戻ると、装備は残り、拾ったものは半分になる', () => {

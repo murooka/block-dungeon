@@ -59,9 +59,15 @@ export interface StageDef {
   drops: DropTable
 }
 
-/** ステージの中での深さ。最初の層が 0、最後の層が 1 になる。果てなき縦穴では、12 層で 1 に達し、その先も増える。 */
+/**
+ * 目安の強化値がちょうどよくなる層。
+ * 果てなき縦穴は、どこまで降りられるかを試すところなので、12 層をほかのステージの最後の層とみなす。
+ */
+export const powerFloor = (stage: StageDef): number => (stage.id === 'endless' ? 12 : stage.floors)
+
+/** ステージの中での深さ。最初の層が 0、目安の強化値がちょうどよくなる層が 1 で、その先も増える。 */
 export const depthOf = (stage: StageDef, floor: number): number =>
-  (floor - 1) / ((stage.id === 'endless' ? 12 : stage.floors) - 1)
+  (floor - 1) / (powerFloor(stage) - 1)
 
 const isSoil = (k: number) => k === B.dirt || k === B.stone
 
@@ -584,7 +590,7 @@ const stages: StageDef[] = [
     id: 'guardians',
     no: 9,
     name: '番人の間',
-    lead: 'これまでの番人たちが、順に待ち受ける。違う力を持つ相手に、同じ備えで挑む。',
+    lead: '番人たちが、層ごとに待ち受ける。違う力を持つ相手に、同じ備えで挑む。',
     floors: 7,
     w: 22,
     h: 28,

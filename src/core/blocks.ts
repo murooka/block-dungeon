@@ -182,7 +182,7 @@ const defs: BlockDef[] = [
     ...base,
     id: B.boss,
     name: '番人',
-    desc: '最後の層を守る石の面。それぞれ違う力を持つ。',
+    desc: '層を守る、大きな石の面。それぞれ違う力を持つ。',
     counted: false,
   },
   {

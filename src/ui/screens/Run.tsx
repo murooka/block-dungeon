@@ -5,6 +5,7 @@ import type { LootItem } from '../../core/loot.ts'
 import { TICK_RATE } from '../../core/sim.ts'
 import { STAGES } from '../../core/stages.ts'
 import type { LogEntry, RunConfig } from '../../core/types.ts'
+import { keepsGear } from '../../game/actions.ts'
 import { averageTicks, stageRecord } from '../../game/rules.ts'
 import type { ActiveRun, FloorRecord } from '../../game/save.ts'
 import { Button, Dialog, itemLabel, ItemLine, ItemList } from '../components.tsx'
@@ -85,7 +86,7 @@ export function Run({ run }: { run: ActiveRun }) {
         {hud && <LootFeed loot={hud.loot} />}
         {broken && (
           <p className="run-broken">
-            盤面を描けませんでした。挑戦は進んでいるので、別のブラウザで開いてみてください。
+            盤面を描けませんでした。続きを見るには、手帳の「設定」でセーブデータをコピーして、別のブラウザで読み込んでください。そのあいだも、挑戦は進みます。
             <small>{broken}</small>
           </p>
         )}
@@ -161,7 +162,9 @@ export function Run({ run }: { run: ActiveRun }) {
       {asking && (
         <Dialog title="リタイアしますか" onClose={() => setAsking(false)}>
           <p>
-            灯りが尽きたときと同じように、持っていったものも、拾ったものもすべて失います。層ごとの記録は残ります。
+            {keepsGear(run.cfg)
+              ? `灯りが尽きたときと同じように、${run.cfg.tools.length > 0 ? '道具と' : ''}拾ったものをすべて失います。装備と、層ごとの記録は残ります。`
+              : '灯りが尽きたときと同じように、持っていったものも、拾ったものもすべて失います。層ごとの記録は残ります。'}
           </p>
           <div className="dialog-actions">
             <Button data-focus onClick={() => setAsking(false)}>

@@ -13,9 +13,9 @@ import {
   TOOLS,
 } from '../../core/gear.ts'
 import type { LootItem } from '../../core/loot.ts'
-import { type StageDef, type StageId, STAGES } from '../../core/stages.ts'
+import { powerFloor, type StageDef, type StageId, STAGES } from '../../core/stages.ts'
 import { LOSS_CAUSES } from '../../core/types.ts'
-import { depart, gearCount, type Plan, planProblem } from '../../game/actions.ts'
+import { depart, gearCount, keepsGear, type Plan, planProblem } from '../../game/actions.ts'
 import {
   averageTicks,
   STARTER_FLAME,
@@ -62,7 +62,7 @@ export function Prepare({ id }: { id: StageId }) {
     store.update((s) => depart(s, plan, Date.now(), freshSeed()))
     go({ name: 'run' }, true)
   }
-  const starter = plan.flame.id === STARTER_FLAME && plan.lantern.id === STARTER_LANTERN
+  const suited = powerFloor(stage)
   return (
     <div className="prepare">
       <header className="screen-head">
@@ -93,7 +93,10 @@ export function Prepare({ id }: { id: StageId }) {
           onPick={(target) => setPlan({ ...plan, target })}
         />
         <div className="prepare-side">
-          <Section title="持っていくもの" note="目安は、最後の層に挑むときにほしい強化値。">
+          <Section
+            title="持っていくもの"
+            note={`目安は、${suited === stage.floors ? '最後の層' : `${suited}層あたり`}に挑むときにほしい強化値。`}
+          >
             <div className="slots">
               <Slot
                 label="火"
@@ -115,9 +118,11 @@ export function Prepare({ id }: { id: StageId }) {
             </div>
           </Section>
           <p className="risk">
-            {starter && plan.tools.length === 0
-              ? '灯りが尽きると、拾ったものはすべて失う。残り火と古びたランタンはなくならない。'
-              : '灯りが尽きると、持っていったものも、拾ったものもすべて失う。'}
+            {!keepsGear(plan)
+              ? '灯りが尽きると、持っていったものも、拾ったものもすべて失う。'
+              : plan.tools.length > 0
+                ? '灯りが尽きても装備は残るが、道具と拾ったものはすべて失う。'
+                : '灯りが尽きると、拾ったものはすべて失う。残り火と古びたランタンはなくならない。'}
           </p>
           <div className="depart">
             <Forecast target={plan.target} floors={stageRecord(save, id).floors} />
@@ -305,7 +310,7 @@ function Forecast({ target, floors }: { target: number; floors: readonly FloorRe
     <p className="forecast">
       <UiIcon name="clock" />
       {known === 0
-        ? '記録がないので、かかる時間は分からない'
+        ? '突破するまで、かかる時間は分からない'
         : unknown === 0
           ? `見込みは約${duration(known)}`
           : `見込みは約${duration(known)}と、突破したことのない${unknown}層ぶん`}

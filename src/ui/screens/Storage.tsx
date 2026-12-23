@@ -299,7 +299,9 @@ function Training({
   }
   return (
     <>
-      <p className="empty">失敗してもなくならない。ステージを踏破しても強化値が上がる。</p>
+      <p className="empty">
+        失敗してもなくならない。ステージを踏破すると、鍛えていなくても強化値が上がる。
+      </p>
       <div className="detail-actions">
         <div>
           <Button
@@ -346,7 +348,7 @@ function Stats({ item }: { item: LootItem }) {
         <Stat name="容量" value={lanternCapacity(item.id, item.plus).toFixed(0)} />
         {l.drain !== 1 && <Stat name="灯りの減り" value={change(l.drain)} />}
         {l.contact !== 1 && (
-          <Stat name="茨、爆風、番人の攻撃で失う灯り" value={change(l.contact)} />
+          <Stat name="茨、番人、爆風に触れて失う灯り" value={change(l.contact)} />
         )}
         {l.poison !== 1 && <Stat name="毒で失う灯り" value={change(l.poison)} />}
       </dl>
