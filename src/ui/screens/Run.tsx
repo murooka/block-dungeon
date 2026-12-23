@@ -8,14 +8,17 @@ import type { LogEntry, RunConfig } from '../../core/types.ts'
 import { keepsGear } from '../../game/actions.ts'
 import { averageTicks, stageRecord } from '../../game/rules.ts'
 import type { ActiveRun, FloorRecord } from '../../game/save.ts'
-import { Button, Dialog, itemLabel, ItemLine, ItemList } from '../components.tsx'
-import { CAUSE_NAME, clock, duration, percent } from '../format.ts'
+import { Button, Dialog, itemLabel, ItemLine, ItemList, LightGauge } from '../components.tsx'
+import { CAUSE_NAME, clock, duration, percentLeft } from '../format.ts'
 import { UiIcon } from '../icons.tsx'
 import { go } from '../route.ts'
 import { type Hud, RunController } from '../run-controller.ts'
 import { isCalm, store, useSave } from '../store.ts'
 
-export function Run({ run }: { run: ActiveRun }) {
+type RunProps = { run: ActiveRun }
+
+export function Run(props: RunProps) {
+  const { run } = props
   const opened = useRef(run.seenTick)
   const canvas = useRef<HTMLCanvasElement>(null)
   const frame = useRef<HTMLDivElement>(null)
@@ -77,7 +80,10 @@ export function Run({ run }: { run: ActiveRun }) {
         </p>
       </header>
       <div className="run-gauges">
-        <LightGauge hud={hud} />
+        <LightGauge label="灯り" ratio={hud?.lightRatio ?? 1} poisoned={hud?.poisoned ?? false}>
+          {hud ? Math.ceil(hud.light) : '—'}
+          <small> / {hud ? Math.round(hud.capacity) : '—'}</small>
+        </LightGauge>
         <Progress hud={hud} />
       </div>
       <div className="run-board" ref={frame}>
@@ -186,38 +192,18 @@ export function Run({ run }: { run: ActiveRun }) {
   )
 }
 
-function LightGauge({ hud }: { hud: Hud | null }) {
-  const ratio = hud?.lightRatio ?? 1
-  return (
-    <div
-      className={`light ${ratio < 0.25 ? 'is-low' : ''} ${hud?.poisoned ? 'is-poisoned' : ''}`}
-      role="meter"
-      aria-label="灯り"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={Math.round(ratio * 100)}
-    >
-      <span className="light-label">灯り</span>
-      <span className="light-bar">
-        <span style={{ scale: `${ratio} 1` }} />
-      </span>
-      <span className="light-num">
-        {hud ? Math.ceil(hud.light) : '—'}
-        <small> / {hud ? Math.round(hud.capacity) : '—'}</small>
-      </span>
-    </div>
-  )
-}
+type ProgressProps = { hud: Hud | null }
 
-function Progress({ hud }: { hud: Hud | null }) {
+function Progress(props: ProgressProps) {
+  const { hud } = props
   if (!hud) return <div className="progress" />
   const left = 1 - hud.progress
   const label =
     hud.goal === 'boss'
-      ? `${hud.bossName} 残り${percent(left)}`
+      ? `${hud.bossName} 残り${percentLeft(left)}`
       : hud.goal === 'seals'
         ? `封印石 残り${hud.sealsLeft}個`
-        : `突破まで残り${percent(left)}`
+        : `突破まで残り${percentLeft(left)}`
   return (
     <div className="progress" data-goal={hud.goal}>
       <span className="progress-label">{hud.stairs ? '次の階層へ' : label}</span>

@@ -28,6 +28,7 @@ import type { FloorRecord, Save } from '../../game/save.ts'
 import { BlockIcon, BossIcon, Button, Dialog, itemDesc, ItemLine, Section } from '../components.tsx'
 import { CAUSE_NAME, duration, ja, percent } from '../format.ts'
 import { UiIcon } from '../icons.tsx'
+import { outcomeText } from '../review-text.ts'
 import { go } from '../route.ts'
 import { freshSeed, store, useSave } from '../store.ts'
 
@@ -139,17 +140,18 @@ export function Prepare({ id }: { id: StageId }) {
   )
 }
 
-/** 目標の層を選ぶ一覧。これまでに分かったことも、ここで見せる。 */
-function FloorPicker({
-  stage,
-  target,
-  onPick,
-}: {
+type FloorPickerProps = {
   stage: StageDef
   target: number
   onPick: (floor: number) => void
-}) {
-  const { floors, best } = stageRecord(useSave(), stage.id)
+}
+
+/** 目標の層を選ぶ一覧。これまでに分かったことも、ここで見せる。 */
+function FloorPicker(props: FloorPickerProps) {
+  const { stage, target } = props
+  const save = useSave()
+  const { floors, best } = stageRecord(save, stage.id)
+  const last = save.runs.find((r) => r.cfg.stage === stage.id)
   const shown =
     stage.id === 'endless' ? Math.min(stage.floors, Math.max(10, best + 6)) : stage.floors
   return (
@@ -157,6 +159,7 @@ function FloorPicker({
       title="目標の階層"
       note="目標の階層を突破すると生還し、戦利品を持ち帰れる。深さに応じた装備も必ず1つ手に入る。"
     >
+      {last && <p className="last-run">前回：{outcomeText(last)}</p>}
       <div className="floors" role="radiogroup" aria-label="目標の階層">
         {Array.from({ length: shown }, (_, i) => i + 1).map((n) => (
           <label
@@ -168,7 +171,7 @@ function FloorPicker({
               name="target"
               value={n}
               checked={n === target}
-              onChange={() => onPick(n)}
+              onChange={() => props.onPick(n)}
             />
             <span className="floor-no">
               {n}

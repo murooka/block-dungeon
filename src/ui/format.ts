@@ -23,9 +23,15 @@ export function clock(ticks: number): string {
 
 export const percent = (ratio: number): string => `${Math.round(ratio * 100)}%`
 
+/** 残っている量の割合。わずかでも残っているときに「残り0%」とならないよう、1% を下限にする。 */
+export const percentLeft = (ratio: number): string => percent(ratio > 0 ? Math.max(0.01, ratio) : 0)
+
+/** 差を「+12%」「−9分」のように、符号を付けて表す */
+export const signed = (diff: number, format: (abs: number) => string): string =>
+  `${diff < 0 ? '−' : '+'}${format(Math.abs(diff))}`
+
 /** 倍率を「−65%」「+10%」のような増減の割合で表す */
-export const change = (ratio: number): string =>
-  `${ratio < 1 ? '−' : '+'}${percent(Math.abs(ratio - 1))}`
+export const change = (ratio: number): string => signed(ratio - 1, percent)
 
 export const CAUSE_NAME: Record<LossCause, string> = {
   time: '時間経過',

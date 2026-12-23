@@ -403,6 +403,19 @@ describe('保存', () => {
     expect(parseSave(JSON.stringify(old))).toEqual(stocked())
   })
 
+  it('階層ごとの要約がなかったころの、挑戦の記録も読める', () => {
+    // Arrange
+    const run = depart(newSave(0), starter, 0, 5)
+    const { save } = settle(run, runToEnd(run.run!.cfg), 1, 3)
+    const { floors: _, ...old } = save.runs[0]!
+
+    // Act
+    const parsed = parseSave(JSON.stringify({ ...save, runs: [old] }))
+
+    // Assert
+    expect(parsed?.runs).toEqual([{ ...old, floors: [] }])
+  })
+
   it('壊れていたら控えから戻し、控えもなければ新しく始める', () => {
     const storage = memory()
     storeSave(storage, stocked())

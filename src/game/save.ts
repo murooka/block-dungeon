@@ -73,6 +73,8 @@ const runSummary = v.object({
   /** 突破した層の数 */
   cleared: int,
   ticks: count,
+  /** 階層ごとの所要 tick と、突破したときの残りの灯りの割合。項目を追加する前の記録では空にする。 */
+  floors: v.optional(v.array(v.object({ ticks: count, left: count })), []),
 })
 
 const stack = <T extends string>(id: v.GenericSchema<T>) =>
@@ -113,6 +115,7 @@ export type Stock = Save['stock']
 export type ActiveRun = v.InferOutput<typeof activeRun>
 export type StageRecord = v.InferOutput<typeof stageRecord>
 export type FloorRecord = v.InferOutput<typeof floorRecord>
+export type RunSummary = v.InferOutput<typeof runSummary>
 export type Goods = v.InferOutput<typeof goods>
 
 export function newSave(now: number): Save {

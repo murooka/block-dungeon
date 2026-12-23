@@ -128,7 +128,8 @@ time,
 .cost,
 .run-clock,
 .light-num,
-.chart-num,
+.chart,
+.compare,
 .purse {
   font-variant-numeric: tabular-nums;
 }
@@ -769,6 +770,12 @@ time,
     position: sticky;
     top: 16px;
   }
+}
+
+.last-run {
+  margin-bottom: 12px;
+  color: var(--paper);
+  font-size: 0.9375rem;
 }
 
 .floors {
@@ -1574,6 +1581,29 @@ button.slot:hover,
   }
 }
 
+.result-head .light {
+  max-width: 400px;
+  margin: 14px auto 0;
+
+  b {
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+
+  small {
+    margin-left: 8px;
+  }
+}
+
+.result-head .what-if {
+  margin-top: 12px;
+  color: var(--paper);
+  /* 読点の後で改行する */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
 .result.is-alive h1 {
   color: var(--flame);
   text-shadow:
@@ -1639,20 +1669,52 @@ button.slot:hover,
     }
   }
 
-  ol {
-    display: grid;
-    gap: 5px;
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    line-height: 1.6;
   }
 
-  li {
-    display: grid;
-    grid-template-columns: 3em 1fr 9em;
-    align-items: center;
-    gap: 10px;
+  th,
+  td {
+    padding: 2px 0 2px 10px;
+    text-align: right;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  th:first-child {
+    padding-left: 0;
+    text-align: left;
+  }
+
+  /* 棒の列。ほかの列が使わない幅をすべて使う。 */
+  td:nth-child(2) {
+    width: 100%;
+  }
+
+  td:nth-child(4) {
+    font-weight: 600;
+  }
+
+  thead,
+  td:last-child {
+    color: var(--faint);
+    font-size: 0.8125rem;
+  }
+
+  p {
+    margin-top: 6px;
+    color: var(--dim);
     font-size: 0.875rem;
   }
 }
 
+/* 灯りの減少と見分けられるように、残りの灯りは暗い色で塗り、端だけを明るくする */
+.chart [data-cause='left'] {
+  --c: color-mix(in srgb, var(--flame) 36%, var(--ink));
+}
 .chart [data-cause='time'] {
   --c: var(--time);
 }
@@ -1681,35 +1743,53 @@ button.slot:hover,
     background: var(--c);
     border-radius: 2px;
   }
+
+  [data-cause='left'] {
+    border-right: 2px solid var(--flame);
+  }
 }
 
-.chart-num {
-  display: flex;
-  justify-content: space-between;
+.compare {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.5;
+
+  th,
+  td {
+    padding: 6px 0 6px 12px;
+    text-align: left;
+    vertical-align: baseline;
+    border-bottom: 1px solid var(--stone-3);
+  }
+
+  th {
+    color: var(--faint);
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+
+  tr > :first-child {
+    width: 5.5em;
+    padding-left: 0;
+  }
+
+  td:nth-child(2) {
+    color: var(--paper);
+  }
+
+  td:nth-child(3) {
+    color: var(--dim);
+  }
 
   small {
-    color: var(--faint);
-  }
-}
-
-.hints {
-  display: grid;
-  gap: 4px;
-
-  li {
-    padding-left: 1.1em;
-    text-indent: -1.1em;
+    margin-left: 8px;
+    color: var(--ember);
   }
 
-  li::before {
-    content: '';
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    margin-right: calc(1.1em - 6px);
-    vertical-align: 0.16em;
-    background: var(--flame);
-    rotate: 45deg;
+  [data-better='true'] {
+    color: var(--moss);
   }
 }
 
@@ -2079,22 +2159,11 @@ button.slot:hover,
   }
 
   span {
-    color: var(--dim);
-  }
-
-  .runs-end {
-    text-align: right;
-    color: var(--paper);
-  }
-
-  .runs-end,
-  span:not(.runs-end, .runs-gear) {
     order: 2;
+    grid-column: 1 / -1;
   }
 
-  .runs-gear {
-    order: 3;
-    grid-column: 1 / -1;
+  .runs-plan {
     color: var(--faint);
     font-size: 0.8125rem;
   }

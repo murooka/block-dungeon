@@ -137,6 +137,8 @@ export class Sim {
   readonly stats: ReturnType<typeof deriveStats>
   readonly target: number
   events: SimEvents = NO_EVENTS
+  /** 灯りが 0 になったら失敗とするか。false なら、灯りを負の値にして計算を続ける。 */
+  canFail = true
 
   tick = 0
   floor = 0
@@ -279,7 +281,7 @@ export class Sim {
     if (this.floorTick % 15 === 0) this.quarterSecond()
     this.cur.ticks = this.floorTick
     if (this.isCleared()) this.clearFloor()
-    else if (this.light <= 0) this.finish('fail')
+    else if (this.light <= 0 && this.canFail) this.finish('fail')
   }
 
   /** 途中であきらめる */

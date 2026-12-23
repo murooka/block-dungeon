@@ -95,6 +95,35 @@ export function Dialog({
   )
 }
 
+type LightGaugeProps = {
+  label: string
+  /** 容量に対する割合 */
+  ratio: number
+  poisoned?: boolean
+  /** ゲージの右に出す数値 */
+  children: ReactNode
+}
+
+export function LightGauge(props: LightGaugeProps) {
+  const { ratio } = props
+  return (
+    <div
+      className={`light ${ratio < 0.25 ? 'is-low' : ''} ${props.poisoned ? 'is-poisoned' : ''}`}
+      role="meter"
+      aria-label={props.label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(ratio * 100)}
+    >
+      <span className="light-label">{props.label}</span>
+      <span className="light-bar">
+        <span style={{ scale: `${ratio} 1` }} />
+      </span>
+      <span className="light-num">{props.children}</span>
+    </div>
+  )
+}
+
 /** 盤面と同じ素材で描いた、ブロックのアイコン */
 export function BlockIcon({ kind, named = false }: { kind: number; named?: boolean }) {
   const { name } = BLOCKS[kind]!
@@ -125,6 +154,12 @@ export function itemLabel(item: LootItem): { name: string; plus: number | null }
   if (item.type === 'lantern') return { name: LANTERNS[item.id].name, plus: item.plus }
   if (item.type === 'tool') return { name: TOOLS[item.id].name, plus: null }
   return { name: '光の欠片', plus: null }
+}
+
+/** 「残り火 +2」「油瓶」のように、名前と強化値を並べた文字列 */
+export const itemText = (item: LootItem): string => {
+  const { name, plus } = itemLabel(item)
+  return plus === null ? name : `${name} +${plus}`
 }
 
 export const itemDesc = (item: LootItem): string => {

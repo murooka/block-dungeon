@@ -21,6 +21,7 @@ import {
   trainCost,
   trainLimit,
 } from './rules.ts'
+import { floorSummaries } from './review.ts'
 import type { FloorRecord, Save, Stock } from './save.ts'
 
 // どの関数も渡されたセーブを書き換えず、新しいセーブを返す
@@ -221,6 +222,7 @@ export function settle(
         cause: sim.failCause,
         cleared,
         ticks: sim.tick,
+        floors: floorSummaries(sim),
       },
       ...save.runs,
     ].slice(0, HISTORY_LIMIT),

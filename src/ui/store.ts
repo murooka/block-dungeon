@@ -1,12 +1,14 @@
 import { useSyncExternalStore } from 'react'
 import type { Sim } from '../core/sim.ts'
 import { type Settlement, settle } from '../game/actions.ts'
+import { type Review, reviewOf } from '../game/review.ts'
 import { type LoadResult, loadSave, newSave, type Save, storeSave } from '../game/save.ts'
 
 /** 見終えた挑戦の結果。画面を閉じると消える。 */
 export interface RunResult {
   sim: Sim
   settlement: Settlement
+  review: Review
 }
 
 type Listener = () => void
@@ -56,8 +58,9 @@ class GameStore {
   }
 
   finish(sim: Sim): void {
+    const review = reviewOf(this.save.runs, sim)
     const { save, result } = settle(this.save, sim, Date.now(), freshSeed())
-    this.result = { sim, settlement: result }
+    this.result = { sim, settlement: result, review }
     this.save = save
     this.persist()
     this.notify()

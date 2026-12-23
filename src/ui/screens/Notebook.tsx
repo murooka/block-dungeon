@@ -14,10 +14,12 @@ import {
   Dialog,
   itemDesc,
   itemLabel,
+  itemText,
   Section,
 } from '../components.tsx'
-import { dateTime, duration, ja, outcomeName } from '../format.ts'
+import { dateTime, duration, ja } from '../format.ts'
 import { ItemIcon } from '../icons.tsx'
+import { outcomeText } from '../review-text.ts'
 import { go, type NotebookPage } from '../route.ts'
 import { store, useSave } from '../store.ts'
 
@@ -235,20 +237,14 @@ function Runs() {
             <li key={r.endedAt} data-outcome={r.outcome}>
               <time>{dateTime(r.endedAt)}</time>
               <b>{STAGES[r.cfg.stage].name}</b>
-              <span>
-                目標{r.cfg.target}層 / 突破{r.cleared}層 / {duration(r.ticks)}
-              </span>
-              <span className="runs-end">
-                {outcomeName(r.outcome, r.cleared === STAGES[r.cfg.stage].floors)}
-              </span>
-              <span className="runs-gear">
+              <span>{outcomeText(r)}</span>
+              <span className="runs-plan">
+                目標{r.cfg.target}層 / {duration(r.ticks)} /{' '}
                 {[
-                  itemLabel({ type: 'flame', ...r.cfg.flame }),
-                  itemLabel({ type: 'lantern', ...r.cfg.lantern }),
-                ]
-                  .map((l) => `${l.name} +${l.plus}`)
-                  .concat(r.cfg.tools.map((id) => itemLabel({ type: 'tool', id }).name))
-                  .join('、')}
+                  itemText({ type: 'flame', ...r.cfg.flame }),
+                  itemText({ type: 'lantern', ...r.cfg.lantern }),
+                  ...r.cfg.tools.map((id) => itemText({ type: 'tool', id })),
+                ].join('、')}
               </span>
             </li>
           ))}
